@@ -1,4 +1,5 @@
 <script setup>
+import { Link } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 
 const stats = [
@@ -58,7 +59,8 @@ const stats = [
             <!-- Action Buttons -->
             <div class="mt-[27px] flex gap-[16px]">
 
-                <button
+                <Link
+                    href="/dokumen"
                     class="h-[47px] w-[158px] rounded-[7px] bg-[#5871C8] flex items-center gap-[11px] px-[13px] hover:bg-[#657bd0] transition"
                 >
                     <span class="w-[29px] h-[29px] rounded-[6px] bg-[#6D82D3] flex items-center justify-center">
@@ -86,9 +88,10 @@ const stats = [
                     <span class="text-[11px] font-bold">
                         Daftar Dokumen
                     </span>
-                </button>
+                </Link>
 
-                <button
+                <Link
+                    href="/distribusi"
                     class="h-[47px] w-[179px] rounded-[7px] bg-[#FF9A68] flex items-center gap-[11px] px-[13px] hover:bg-[#ffa97e] transition"
                 >
                     <span class="w-[29px] h-[29px] rounded-[6px] bg-[#FFA97C] flex items-center justify-center">
@@ -119,7 +122,7 @@ const stats = [
                     <span class="text-[11px] font-bold">
                         Distribusi Dokumen
                     </span>
-                </button>
+                </Link>
 
             </div>
         </section>
