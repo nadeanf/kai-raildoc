@@ -21,7 +21,7 @@
 
         <!-- Avatar -->
                 <div
-            class="w-[38px] h-[38px] rounded-full bg-[#D9D9E8] flex items-center justify-center text-[11px] font-bold text-[#464995]"
+            class="w-[45px] h-[45px] rounded-full bg-[#D9D9E8] flex items-center justify-center text-[14px] font-bold text-[#464995]"
         >
             AD
         </div>
