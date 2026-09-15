@@ -13,27 +13,27 @@ const isActive = (path) => {
 
 <template>
     <aside
-        class="w-[222px] min-h-[497px] rounded-[15px] border border-[#DCDCDC] bg-white overflow-hidden"
+        class="w-[250px] min-h-[540px] rounded-[15px] border border-[#DCDCDC] bg-white overflow-hidden"
     >
         <!-- User Profile -->
         <div
-            class="h-[82px] px-[18px] flex items-center gap-[14px] border-b border-[#E1E1E1]"
+            class="h-[100px] px-[20px] flex items-center gap-[16px] border-b border-[#E1E1E1]"
         >
             <div
-                class="w-[47px] h-[47px] rounded-full bg-[#D9D9E8] flex items-center justify-center text-[13px] font-bold text-[#464995] shrink-0"
+                class="w-[56px] h-[56px] rounded-full bg-[#D9D9E8] flex items-center justify-center text-[15px] font-bold text-[#464995] shrink-0"
             >
                 AD
             </div>
 
             <div class="min-w-0">
                 <h2
-                    class="text-[12px] font-bold text-[#171717] leading-[18px]"
+                    class="text-[15px] font-bold text-[#171717] leading-[21px]"
                 >
                     Admin KAI
                 </h2>
 
                 <p
-                    class="text-[9px] text-[#171717] leading-[15px] truncate"
+                    class="text-[13px] text-[#171717] leading-[18px] truncate"
                 >
                     adminkai@gmail.com
                 </p>
@@ -41,13 +41,13 @@ const isActive = (path) => {
         </div>
 
         <!-- Navigation -->
-        <nav class="px-[15px] pt-[14px]">
+        <nav class="px-[15px] pt-[17px]">
 
             <!-- ================= BERANDA ================= -->
             <Link
                 href="/"
                 :class="[
-                    'group flex h-[59px] items-center gap-[12px] rounded-[8px] px-[13px] transition',
+                    'group flex h-[70px] items-center gap-[13px] rounded-[9px] px-[14px] transition',
                     isActive('/')
                         ? 'bg-[#464995] text-white'
                         : 'text-[#555A63] hover:bg-[#F5F5FA]'
@@ -56,15 +56,15 @@ const isActive = (path) => {
                 <!-- Icon -->
                 <div
                     :class="[
-                        'w-[34px] h-[34px] rounded-[9px] flex items-center justify-center shrink-0 transition',
+                        'w-[42px] h-[42px] rounded-[10px] flex items-center justify-center shrink-0 transition',
                         isActive('/')
                             ? 'bg-[#6470C1]'
                             : 'bg-transparent'
                     ]"
                 >
                     <svg
-                        width="19"
-                        height="19"
+                        width="23"
+                        height="23"
                         viewBox="0 0 24 24"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
@@ -111,7 +111,7 @@ const isActive = (path) => {
                 <div>
                     <p
                         :class="[
-                            'text-[12px] leading-[17px]',
+                            'text-[16px] leading-[20px]',
                             isActive('/')
                                 ? 'font-bold'
                                 : 'font-semibold'
@@ -122,7 +122,7 @@ const isActive = (path) => {
 
                     <p
                         :class="[
-                            'text-[8px] leading-[12px]',
+                            'text-[13px] leading-[15px]',
                             isActive('/')
                                 ? 'text-[#E5E5FF]'
                                 : 'text-[#9A9A9A]'
@@ -138,7 +138,7 @@ const isActive = (path) => {
             <Link
                 href="/dokumen"
                 :class="[
-                    'group flex h-[59px] items-center gap-[14px] rounded-[8px] px-[18px] transition',
+                    'group flex h-[70px] items-center gap-[13px] rounded-[9px] px-[14px] transition',
                     isActive('/dokumen')
                         ? 'bg-[#464995] text-white'
                         : 'text-[#555A63] hover:bg-[#F5F5FA]'
@@ -147,15 +147,15 @@ const isActive = (path) => {
                 <!-- Icon -->
                 <div
                     :class="[
-                        'w-[34px] h-[34px] rounded-[9px] flex items-center justify-center shrink-0 transition',
+                        'w-[42px] h-[42px] rounded-[10px] flex items-center justify-center shrink-0 transition',
                         isActive('/dokumen')
                             ? 'bg-[#6470C1]'
                             : 'bg-transparent'
                     ]"
                 >
                     <svg
-                        width="18"
-                        height="20"
+                        width="22"
+                        height="24"
                         viewBox="0 0 24 24"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
@@ -166,6 +166,7 @@ const isActive = (path) => {
                             stroke-width="1.7"
                             stroke-linejoin="round"
                         />
+
                         <path
                             d="M14 3V8H19"
                             :stroke="isActive('/dokumen') ? 'white' : '#777777'"
@@ -175,10 +176,10 @@ const isActive = (path) => {
                     </svg>
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <p
                         :class="[
-                            'text-[12px] leading-[17px]',
+                            'text-[16px] leading-[20px]',
                             isActive('/dokumen')
                                 ? 'font-bold'
                                 : 'font-semibold'
@@ -189,7 +190,7 @@ const isActive = (path) => {
 
                     <p
                         :class="[
-                            'text-[8px] leading-[12px]',
+                            'text-[13px] leading-[15px]',
                             isActive('/dokumen')
                                 ? 'text-[#E5E5FF]'
                                 : 'text-[#9A9A9A]'
@@ -201,11 +202,11 @@ const isActive = (path) => {
             </Link>
 
 
-            <!-- ================= DISTRIBUSI ================= -->
+            <!-- ================= DISTRIBUSI DOKUMEN ================= -->
             <Link
                 href="/distribusi"
                 :class="[
-                    'group flex h-[59px] items-center gap-[14px] rounded-[8px] px-[18px] transition',
+                    'group flex h-[70px] items-center gap-[13px] rounded-[9px] px-[14px] transition',
                     isActive('/distribusi')
                         ? 'bg-[#464995] text-white'
                         : 'text-[#555A63] hover:bg-[#F5F5FA]'
@@ -214,15 +215,15 @@ const isActive = (path) => {
                 <!-- Icon -->
                 <div
                     :class="[
-                        'w-[34px] h-[34px] rounded-[9px] flex items-center justify-center shrink-0 transition',
+                        'w-[42px] h-[42px] rounded-[10px] flex items-center justify-center shrink-0 transition',
                         isActive('/distribusi')
                             ? 'bg-[#6470C1]'
                             : 'bg-transparent'
                     ]"
                 >
                     <svg
-                        width="18"
-                        height="20"
+                        width="22"
+                        height="24"
                         viewBox="0 0 24 24"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
@@ -233,12 +234,14 @@ const isActive = (path) => {
                             stroke-width="1.7"
                             stroke-linejoin="round"
                         />
+
                         <path
                             d="M5 8.5L12 13L19 8.5"
                             :stroke="isActive('/distribusi') ? 'white' : '#777777'"
                             stroke-width="1.7"
                             stroke-linejoin="round"
                         />
+
                         <path
                             d="M12 13V22"
                             :stroke="isActive('/distribusi') ? 'white' : '#777777'"
@@ -247,10 +250,10 @@ const isActive = (path) => {
                     </svg>
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <p
                         :class="[
-                            'text-[12px] leading-[17px]',
+                            'text-[16px] leading-[20px]',
                             isActive('/distribusi')
                                 ? 'font-bold'
                                 : 'font-semibold'
@@ -261,7 +264,7 @@ const isActive = (path) => {
 
                     <p
                         :class="[
-                            'text-[8px] leading-[12px]',
+                            'text-[13px] leading-[15px]',
                             isActive('/distribusi')
                                 ? 'text-[#E5E5FF]'
                                 : 'text-[#9A9A9A]'

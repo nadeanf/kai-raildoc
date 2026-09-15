@@ -7,7 +7,7 @@ import Sidebar from '../Components/Sidebar.vue'
     <div class="min-h-screen bg-white">
         <Header />
 
-        <div class="flex gap-[16px] px-[35px] pt-[31px]">
+        <div class="flex gap-[24px] px-[35px] pt-[31px]">
             <Sidebar />
 
             <main class="flex-1 min-w-0">
