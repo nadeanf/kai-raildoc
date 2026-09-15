@@ -5,7 +5,7 @@ import MainLayout from '../Layouts/MainLayout.vue'
 const showLingkup = ref(false)
 const showSarana = ref(false)
 
-const selectedLingkup = ref('Semua')
+const selectedLingkup = ref('Jenis Distribusi')
 const selectedSarana = ref('Sarana')
 
 const distributions = ref([])
