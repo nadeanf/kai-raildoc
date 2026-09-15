@@ -403,10 +403,8 @@ const selectSarana = (value) => {
 </template>
 
 <style scoped>
-/* Scrollbar tipis rounded ala pill, dengan panah kiri & kanan
-   nempel langsung di ujung track — sesuai referensi gambar */
 .table-scroll {
-    scrollbar-width: thin; /* fallback Firefox */
+    scrollbar-width: thin; 
 }
 
 .table-scroll::-webkit-scrollbar {

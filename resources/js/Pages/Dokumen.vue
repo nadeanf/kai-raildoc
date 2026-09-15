@@ -417,10 +417,8 @@ const selectKategori = (value) => {
 </template>
 
 <style scoped>
-/* Scrollbar bergaya native: track putih bertepi, thumb flat abu-abu,
-   plus SATU tombol panah di ujung kiri track (persis kayak contoh) */
 .table-scroll {
-    scrollbar-width: auto; /* fallback Firefox: tampil default, tanpa tombol panah custom */
+    scrollbar-width: auto; 
 }
 
 .table-scroll::-webkit-scrollbar {
