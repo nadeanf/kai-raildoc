@@ -2,20 +2,20 @@
 import { ref } from 'vue'
 import MainLayout from '../Layouts/MainLayout.vue'
 
-const showLingkup = ref(false)
+const showJenis = ref(false)
 const showSarana = ref(false)
 
-const selectedLingkup = ref('Jenis Distribusi')
+const selectedJenis = ref('Jenis Distribusi')
 const selectedSarana = ref('Sarana')
 
 const distributions = ref([])
 
-const lingkupOptions = ['Hardcopy', 'Softcopy']
+const jenisOptions = ['Hardcopy', 'Softcopy']
 const saranaOptions = ['Email', 'Kurir', 'Penyerahan Langsung']
 
-const selectLingkup = (value) => {
-    selectedLingkup.value = value
-    showLingkup.value = false
+const selectJenis = (value) => {
+    selectedJenis.value = value
+    showJenis.value = false
 }
 
 const selectSarana = (value) => {
@@ -160,10 +160,10 @@ const selectSarana = (value) => {
                     <div class="relative">
                         <button
                             type="button"
-                            @click="showLingkup = !showLingkup"
+                            @click="showJenis = !showJenis"
                             class="h-[40px] min-w-[92px] px-[14px] rounded-[9px] border border-[#DCDCDC] bg-[#F8F8F8] text-[13px] text-[#555A63] flex items-center justify-between gap-[8px]"
                         >
-                            <span>{{ selectedLingkup }}</span>
+                            <span>{{ selectedJenis }}</span>
 
                             <svg width="11" height="7" viewBox="0 0 8 5" fill="none">
                                 <path
@@ -177,14 +177,14 @@ const selectSarana = (value) => {
                         </button>
 
                         <div
-                            v-if="showLingkup"
+                            v-if="showJenis"
                             class="absolute top-[44px] left-0 z-20 w-[92px] rounded-[7px] border border-[#DCDCDC] bg-white shadow-sm overflow-hidden"
                         >
                             <button
-                                v-for="option in lingkupOptions"
+                                v-for="option in jenisOptions"
                                 :key="option"
                                 type="button"
-                                @click="selectLingkup(option)"
+                                @click="selectJenis(option)"
                                 class="w-full h-[36px] px-[12px] text-left text-[12px] text-[#555A63] hover:bg-[#F5F5FA]"
                             >
                                 {{ option }}
