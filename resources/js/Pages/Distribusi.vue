@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import MainLayout from '../Layouts/MainLayout.vue'
+import FormTambahDistribusiDokumen from './FormTambahDistribusiDokumen.vue'
 
 const showJenis = ref(false)
 const showSarana = ref(false)
@@ -22,6 +23,24 @@ const selectSarana = (value) => {
     selectedSarana.value = value
     showSarana.value = false
 }
+
+const showModal = ref(false)
+const editingDistribution = ref(null)
+
+const openTambah = () => {
+    editingDistribution.value = null
+    showModal.value = true
+}
+
+const openEdit = (distribution) => {
+    editingDistribution.value = distribution
+    showModal.value = true
+}
+
+const closeModal = () => {
+    showModal.value = false
+}
+
 </script>
 
 <template>
@@ -238,6 +257,7 @@ const selectSarana = (value) => {
                     <!-- Tambah -->
                     <button
                         type="button"
+                        @click="openTambah"
                         class="h-[40px] w-[122px] rounded-[9px] bg-[#8094D2] text-white text-[13px] font-semibold flex items-center justify-center gap-[8px]"
                     >
                         <span class="text-[19px] font-normal leading-none">+</span>
@@ -398,6 +418,14 @@ const selectSarana = (value) => {
             </div>
 
         </section>
+
+        <FormTambahDistribusiDokumen
+            :show="showModal"
+            :distribution="editingDistribution"
+            :documents="documents"
+            @close="closeModal"
+            @saved="closeModal"
+/>
 
     </MainLayout>
 </template>

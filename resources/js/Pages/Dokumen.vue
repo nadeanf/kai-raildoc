@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import MainLayout from '../Layouts/MainLayout.vue'
+import FormTambahDaftarDokumen from './FormTambahDaftarDokumen.vue'
 
 const showLingkup = ref(false)
 const showKategori = ref(false)
@@ -22,6 +23,24 @@ const selectKategori = (value) => {
     selectedKategori.value = value
     showKategori.value = false
 }
+
+const showModal = ref(false)
+const editingDocument = ref(null)
+
+const openTambah = () => {
+    editingDocument.value = null
+    showModal.value = true
+}
+
+//const openEdit = (document) => {
+    //editingDocument.value = document
+   // showModal.value = true
+//}
+
+const closeModal = () => {
+    showModal.value = false
+}
+
 </script>
 
 <template>
@@ -208,6 +227,7 @@ const selectKategori = (value) => {
                     <!-- Tambah -->
                     <button
                         type="button"
+                        @click="openTambah"
                         class="h-[40px] w-[122px] rounded-[9px] bg-[#8094D2] text-white text-[13px] font-semibold flex items-center justify-center gap-[8px]"
                     >
                         <span class="text-[19px] font-normal leading-none">+</span>
@@ -412,6 +432,13 @@ const selectKategori = (value) => {
             </div>
 
         </section>
+
+        <FormTambahDaftarDokumen
+            :show="showModal"
+            :document="editingDocument"
+            @close="closeModal"
+            @saved="closeModal"
+        />
 
     </MainLayout>
 </template>
