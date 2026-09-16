@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { router } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDaftarDokumen from './FormTambahDaftarDokumen.vue'
+import KonfirmasiHapus from './KonfirmasiHapus.vue'
 
 const props = defineProps({
     documents: { type: Array, default: () => [] },
@@ -75,9 +76,24 @@ const closeModal = () => {
     showModal.value = false
 }
 
+const showConfirmDelete = ref(false)
+const documentToDelete = ref(null)
+
 const destroyDocument = (document) => {
-    if (!confirm(`Hapus dokumen "${document.nama}"?`)) return
-    router.delete(`/dokumen/${document.id}`, { preserveScroll: true })
+    documentToDelete.value = document
+    showConfirmDelete.value = true
+}
+
+const confirmDelete = () => {
+    router.delete(`/dokumen/${documentToDelete.value.id}`, {
+        preserveScroll: true,
+        onFinish: () => { showConfirmDelete.value = false },
+    })
+}
+
+const cancelDelete = () => {
+    showConfirmDelete.value = false
+    documentToDelete.value = null
 }
 
 const restoreDocument = (document) => {
@@ -505,6 +521,13 @@ const exportPdf = () => {
             :document="editingDocument"
             @close="closeModal"
             @saved="closeModal"
+        />
+
+        <KonfirmasiHapus
+            :show="showConfirmDelete"
+            :message="`Yakin mau hapus dokumen ${documentToDelete?.nama}?`"
+            @cancel="cancelDelete"
+            @confirm="confirmDelete"
         />
 
     </MainLayout>
