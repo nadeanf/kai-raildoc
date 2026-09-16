@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDaftarDokumen from './FormTambahDaftarDokumen.vue'
 import KonfirmasiHapus from './KonfirmasiHapus.vue'
+import PreviewExportDafDoc from './PreviewExportDafDoc.vue'
 
 const props = defineProps({
     documents: { type: Array, default: () => [] },
@@ -105,12 +106,14 @@ const toggleRestore = () => {
     applyFilters({ trashed: restoreMode.value ? 1 : undefined })
 }
 
-const exportPdf = () => {
-    const params = new URLSearchParams()
-    if (!['Kategori', 'Semua'].includes(selectedKategori.value)) {
-        params.set('kategori', selectedKategori.value)
-    }
-    window.location.href = `/dokumen-export?${params.toString()}`
+const showExportModal = ref(false)
+
+const openExportModal = () => {
+    showExportModal.value = true
+}
+
+const closeExportModal = () => {
+    showExportModal.value = false
 }
 </script>
 
@@ -311,7 +314,7 @@ const exportPdf = () => {
                     <!-- Ekspor PDF -->
                     <button
                         type="button"
-                        @click="exportPdf"
+                        @click="openExportModal"
                         class="h-[40px] w-[122px] rounded-[9px] bg-[#FF9A68] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px]"
                     >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -528,6 +531,12 @@ const exportPdf = () => {
             :message="`Yakin mau hapus dokumen ${documentToDelete?.nama}?`"
             @cancel="cancelDelete"
             @confirm="confirmDelete"
+        />
+
+        <PreviewExportDafDoc
+            :show="showExportModal"
+            :documents="documents"
+            @close="closeExportModal"
         />
 
     </MainLayout>
