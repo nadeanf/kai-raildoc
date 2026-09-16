@@ -1,27 +1,61 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { router } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDistribusiDokumen from './FormTambahDistribusiDokumen.vue'
 
+const props = defineProps({
+    distributions: { type: Array, default: () => [] },
+    documents: { type: Array, default: () => [] },
+    stats: { type: Object, default: () => ({ total: 0, email: 0, kurir: 0, penyerahanLangsung: 0 }) },
+    filters: { type: Object, default: () => ({}) },
+})
+
 const showJenis = ref(false)
 const showSarana = ref(false)
+const query = ref(props.filters.q || '')
+const selectedJenis = ref(props.filters.jenis || 'Jenis Distribusi')
+const selectedSarana = ref(props.filters.sarana || 'Sarana')
 
-const selectedJenis = ref('Jenis Distribusi')
-const selectedSarana = ref('Sarana')
-
-const distributions = ref([])
+const distributions = ref(props.distributions)
+const documents = ref(props.documents)
+watch(() => props.distributions, (value) => { distributions.value = value })
+watch(() => props.documents, (value) => { documents.value = value })
 
 const jenisOptions = ['Hardcopy', 'Softcopy']
 const saranaOptions = ['Email', 'Kurir', 'Penyerahan Langsung']
 
+const applyFilters = () => {
+    router.get('/distribusi', {
+        q: query.value || undefined,
+        jenis: selectedJenis.value !== 'Jenis Distribusi' ? selectedJenis.value : undefined,
+        sarana: selectedSarana.value !== 'Sarana' ? selectedSarana.value : undefined,
+    }, { preserveState: true, replace: true })
+}
+
+let searchTimer
+watch(query, () => {
+    clearTimeout(searchTimer)
+    searchTimer = setTimeout(() => applyFilters(), 350)
+})
+
 const selectJenis = (value) => {
     selectedJenis.value = value
     showJenis.value = false
+    applyFilters()
 }
 
 const selectSarana = (value) => {
     selectedSarana.value = value
     showSarana.value = false
+    applyFilters()
+}
+
+const resetFilters = () => {
+    selectedJenis.value = 'Jenis Distribusi'
+    selectedSarana.value = 'Sarana'
+    query.value = ''
+    applyFilters()
 }
 
 const showModal = ref(false)
@@ -41,6 +75,12 @@ const closeModal = () => {
     showModal.value = false
 }
 
+const exportPdf = () => {
+    const params = new URLSearchParams()
+    if (selectedJenis.value !== 'Jenis Distribusi') params.set('jenis', selectedJenis.value)
+    if (selectedSarana.value !== 'Sarana') params.set('sarana', selectedSarana.value)
+    window.location.href = `/distribusi-export?${params.toString()}`
+}
 </script>
 
 <template>
@@ -65,7 +105,7 @@ const closeModal = () => {
                 </div>
 
                 <div class="ml-[18px]">
-                    <p class="text-[21px] font-bold leading-[25px] text-[#464995]">XX</p>
+                    <p class="text-[21px] font-bold leading-[25px] text-[#464995]">{{ stats.total }}</p>
                     <p class="text-[15px] leading-[21px] text-[#4F525A]">Total Distribusi</p>
                 </div>
             </div>
@@ -81,7 +121,7 @@ const closeModal = () => {
                 </div>
 
                 <div class="ml-[18px]">
-                    <p class="text-[21px] font-bold leading-[25px] text-[#464995]">XX</p>
+                    <p class="text-[21px] font-bold leading-[25px] text-[#464995]">{{ stats.email }}</p>
                     <p class="text-[15px] leading-[21px] text-[#4F525A]">Via Email</p>
                 </div>
             </div>
@@ -109,7 +149,7 @@ const closeModal = () => {
                 </div>
 
                 <div class="ml-[18px]">
-                    <p class="text-[21px] font-bold leading-[25px] text-[#464995]">XX</p>
+                    <p class="text-[21px] font-bold leading-[25px] text-[#464995]">{{ stats.kurir }}</p>
                     <p class="text-[15px] leading-[21px] text-[#4F525A]">Via Kurir</p>
                 </div>
             </div>
@@ -131,7 +171,7 @@ const closeModal = () => {
                 </div>
 
                 <div class="ml-[18px]">
-                    <p class="text-[21px] font-bold leading-[25px] text-[#464995]">XX</p>
+                    <p class="text-[21px] font-bold leading-[25px] text-[#464995]">{{ stats.penyerahanLangsung }}</p>
                     <p class="text-[15px] leading-[20px] text-[#4F525A]">
                         Via Penyerahan<br>
                         Langsung
@@ -159,6 +199,7 @@ const closeModal = () => {
                         </svg>
 
                         <input
+                            v-model="query"
                             type="text"
                             placeholder="Cari dokumen..."
                             class="ml-[10px] w-full bg-transparent outline-none border-none text-[13px] text-[#555] placeholder-[#B9BDC7]"
@@ -169,6 +210,7 @@ const closeModal = () => {
                     <!-- Semua -->
                     <button
                         type="button"
+                        @click="resetFilters"
                         class="h-[40px] px-[22px] rounded-[9px] bg-[#464995] text-white text-[13px] font-semibold"
                     >
                         Semua
@@ -268,6 +310,7 @@ const closeModal = () => {
                     <!-- Ekspor PDF -->
                     <button
                         type="button"
+                        @click="exportPdf"
                         class="h-[40px] w-[122px] rounded-[9px] bg-[#FF9A68] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px]"
                     >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -377,7 +420,7 @@ const closeModal = () => {
                                 <div class="flex items-center justify-center gap-[12px]">
 
                                     <!-- Lihat -->
-                                    <button type="button" title="Lihat">
+                                    <button type="button" title="Lihat" @click="openEdit(distribution)">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                                             <path
                                                 d="M2.5 12C4.5 8.5 7.8 6.5 12 6.5C16.2 6.5 19.5 8.5 21.5 12C19.5 15.5 16.2 17.5 12 17.5C7.8 17.5 4.5 15.5 2.5 12Z"
@@ -389,7 +432,7 @@ const closeModal = () => {
                                     </button>
 
                                     <!-- Edit -->
-                                    <button type="button" title="Edit">
+                                    <button type="button" title="Edit" @click="openEdit(distribution)">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                                             <path
                                                 d="M4 20H8L19 9L15 5L4 16V20Z"

@@ -1,0 +1,288 @@
+{
+  "info": {
+    "name": "SMD API — PT Kereta Api Indonesia",
+    "description": "API Laravel Sistem Manajemen Dokumen.\n\nCara pakai:\n1. Import collection ini ke Postman.\n2. Jalankan request Login.\n3. Token otomatis tersimpan di collection variable `token`.\n4. Request lain sudah memakai Bearer Token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adminkai@gmail.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Options",
+      "item": [
+        {
+          "name": "Dashboard Stats",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/dashboard"
+          }
+        },
+        {
+          "name": "Options (Dropdown)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/options"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "List Documents",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/documents?all=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["documents"],
+              "query": [
+                { "key": "all", "value": "1" },
+                { "key": "q", "value": "", "disabled": true },
+                { "key": "lingkup", "value": "Internal", "disabled": true },
+                { "key": "kategori", "value": "Umum", "disabled": true },
+                { "key": "jenis", "value": "Softcopy", "disabled": true },
+                { "key": "trashed", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Document",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomor\": \"KAI/SMD/999/2026\",\n  \"nama\": \"Dokumen Uji Postman\",\n  \"lingkup\": \"Internal\",\n  \"kategori\": \"Umum\",\n  \"jenis\": \"Softcopy\",\n  \"klasifikasi\": \"SOP\",\n  \"versi\": \"1.0\",\n  \"tanggalRilis\": \"2026-09-15\",\n  \"status\": \"Aktif\",\n  \"masaRetensi\": \"3\"\n}"
+            },
+            "url": "{{baseUrl}}/documents"
+          }
+        },
+        {
+          "name": "Show Document",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/documents/1"
+          }
+        },
+        {
+          "name": "Update Document",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomor\": \"KAI/SMD/001/2026\",\n  \"nama\": \"SOP Pengelolaan Arsip Digital (Updated)\",\n  \"lingkup\": \"Internal\",\n  \"kategori\": \"Umum\",\n  \"jenis\": \"Softcopy\",\n  \"klasifikasi\": \"SOP\",\n  \"versi\": \"1.3\",\n  \"tanggalRilis\": \"2026-01-15\",\n  \"status\": \"Aktif\",\n  \"masaRetensi\": \"5\"\n}"
+            },
+            "url": "{{baseUrl}}/documents/1"
+          }
+        },
+        {
+          "name": "Delete Document (Soft)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/documents/1"
+          }
+        },
+        {
+          "name": "Restore Document",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/documents/1/restore"
+          }
+        },
+        {
+          "name": "Export Documents PDF",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/pdf" }],
+            "url": {
+              "raw": "{{baseUrl}}/documents/export?kategori=Umum",
+              "host": ["{{baseUrl}}"],
+              "path": ["documents", "export"],
+              "query": [{ "key": "kategori", "value": "Umum" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Distributions",
+      "item": [
+        {
+          "name": "List Distributions",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/distributions?all=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["distributions"],
+              "query": [
+                { "key": "all", "value": "1" },
+                { "key": "jenis", "value": "Softcopy", "disabled": true },
+                { "key": "sarana", "value": "Email", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Distribution",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2026-09-15\",\n  \"dokumenId\": 1,\n  \"jenis\": \"Softcopy\",\n  \"pelaksana\": \"Admin KAI\",\n  \"penerima\": \"Divisi TI\",\n  \"sarana\": \"Email\",\n  \"keterangan\": \"Uji coba dari Postman\"\n}"
+            },
+            "url": "{{baseUrl}}/distributions"
+          }
+        },
+        {
+          "name": "Show Distribution",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/distributions/1"
+          }
+        },
+        {
+          "name": "Export Distributions PDF",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/pdf" }],
+            "url": "{{baseUrl}}/distributions/export"
+          }
+        }
+      ]
+    }
+  ]
+}

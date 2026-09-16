@@ -1,16 +1,27 @@
 <script setup>
+import { computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 
-const stats = [
-    { value: 'XX', label: 'Total Dokumen', type: 'document' },
-    { value: 'XX', label: 'Dokumen Internal', type: 'internal' },
-    { value: 'XX', label: 'Dokumen Eksternal', type: 'external' },
-    { value: 'XX', label: 'Total Distribusi', type: 'distribution' },
-    { value: 'XX', label: 'Via Email', type: 'email' },
-    { value: 'XX', label: 'Via Kurir', type: 'courier' },
-    { value: 'XX', label: 'Via Penyerahan Langsung', type: 'direct' },
-]
+const props = defineProps({
+    stats: {
+        type: Object,
+        default: () => ({
+            documents: { total: 0, internal: 0, eksternal: 0 },
+            distributions: { total: 0, email: 0, kurir: 0, penyerahanLangsung: 0 },
+        }),
+    },
+})
+
+const stats = computed(() => [
+    { value: props.stats.documents?.total ?? 0, label: 'Total Dokumen', type: 'document' },
+    { value: props.stats.documents?.internal ?? 0, label: 'Dokumen Internal', type: 'internal' },
+    { value: props.stats.documents?.eksternal ?? 0, label: 'Dokumen Eksternal', type: 'external' },
+    { value: props.stats.distributions?.total ?? 0, label: 'Total Distribusi', type: 'distribution' },
+    { value: props.stats.distributions?.email ?? 0, label: 'Via Email', type: 'email' },
+    { value: props.stats.distributions?.kurir ?? 0, label: 'Via Kurir', type: 'courier' },
+    { value: props.stats.distributions?.penyerahanLangsung ?? 0, label: 'Via Penyerahan Langsung', type: 'direct' },
+])
 </script>
 
 <template>

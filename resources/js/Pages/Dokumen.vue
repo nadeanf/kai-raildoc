@@ -1,27 +1,61 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { router } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDaftarDokumen from './FormTambahDaftarDokumen.vue'
 
+const props = defineProps({
+    documents: { type: Array, default: () => [] },
+    stats: { type: Object, default: () => ({ total: 0, internal: 0, eksternal: 0 }) },
+    filters: { type: Object, default: () => ({}) },
+})
+
 const showLingkup = ref(false)
 const showKategori = ref(false)
+const query = ref(props.filters.q || '')
+const selectedLingkup = ref(props.filters.lingkup || 'Semua')
+const selectedKategori = ref(props.filters.kategori || 'Kategori')
+const restoreMode = ref(Boolean(props.filters.trashed))
 
-const selectedLingkup = ref('Semua')
-const selectedKategori = ref('Kategori')
-
-const documents = ref([])
+const documents = ref(props.documents)
+watch(() => props.documents, (value) => { documents.value = value })
 
 const lingkupOptions = ['Internal', 'Eksternal']
 const kategoriOptions = ['Umum', 'Terbatas', 'Rahasia']
 
+const applyFilters = (overrides = {}) => {
+    router.get('/dokumen', {
+        q: query.value || undefined,
+        lingkup: selectedLingkup.value !== 'Semua' ? selectedLingkup.value : undefined,
+        kategori: !['Kategori', 'Semua'].includes(selectedKategori.value) ? selectedKategori.value : undefined,
+        trashed: restoreMode.value ? 1 : undefined,
+        ...overrides,
+    }, { preserveState: true, replace: true })
+}
+
+let searchTimer
+watch(query, () => {
+    clearTimeout(searchTimer)
+    searchTimer = setTimeout(() => applyFilters(), 350)
+})
+
 const selectLingkup = (value) => {
     selectedLingkup.value = value
     showLingkup.value = false
+    applyFilters()
 }
 
 const selectKategori = (value) => {
     selectedKategori.value = value
     showKategori.value = false
+    applyFilters()
+}
+
+const resetFilters = () => {
+    selectedLingkup.value = 'Semua'
+    selectedKategori.value = 'Kategori'
+    query.value = ''
+    applyFilters({ q: undefined, lingkup: undefined, kategori: undefined })
 }
 
 const showModal = ref(false)
@@ -32,15 +66,36 @@ const openTambah = () => {
     showModal.value = true
 }
 
-//const openEdit = (document) => {
-    //editingDocument.value = document
-   // showModal.value = true
-//}
+const openEdit = (document) => {
+    editingDocument.value = document
+    showModal.value = true
+}
 
 const closeModal = () => {
     showModal.value = false
 }
 
+const destroyDocument = (document) => {
+    if (!confirm(`Hapus dokumen "${document.nama}"?`)) return
+    router.delete(`/dokumen/${document.id}`, { preserveScroll: true })
+}
+
+const restoreDocument = (document) => {
+    router.post(`/dokumen/${document.id}/restore`, {}, { preserveScroll: true })
+}
+
+const toggleRestore = () => {
+    restoreMode.value = !restoreMode.value
+    applyFilters({ trashed: restoreMode.value ? 1 : undefined })
+}
+
+const exportPdf = () => {
+    const params = new URLSearchParams()
+    if (!['Kategori', 'Semua'].includes(selectedKategori.value)) {
+        params.set('kategori', selectedKategori.value)
+    }
+    window.location.href = `/dokumen-export?${params.toString()}`
+}
 </script>
 
 <template>
@@ -64,7 +119,7 @@ const closeModal = () => {
                 </div>
 
                 <div class="ml-[22px]">
-                    <p class="text-[23px] font-bold leading-[27px] text-[#464995]">XX</p>
+                    <p class="text-[23px] font-bold leading-[27px] text-[#464995]">{{ stats.total }}</p>
                     <p class="text-[16px] leading-[22px] text-[#4F525A]">Total Dokumen</p>
                 </div>
             </div>
@@ -84,7 +139,7 @@ const closeModal = () => {
                 </div>
 
                 <div class="ml-[22px]">
-                    <p class="text-[23px] font-bold leading-[27px] text-[#464995]">XX</p>
+                    <p class="text-[23px] font-bold leading-[27px] text-[#464995]">{{ stats.internal }}</p>
                     <p class="text-[16px] leading-[22px] text-[#4F525A]">Dokumen Internal</p>
                 </div>
             </div>
@@ -104,7 +159,7 @@ const closeModal = () => {
                 </div>
 
                 <div class="ml-[22px]">
-                    <p class="text-[23px] font-bold leading-[27px] text-[#464995]">XX</p>
+                    <p class="text-[23px] font-bold leading-[27px] text-[#464995]">{{ stats.eksternal }}</p>
                     <p class="text-[16px] leading-[22px] text-[#4F525A]">Dokumen Eksternal</p>
                 </div>
             </div>
@@ -129,6 +184,7 @@ const closeModal = () => {
                         </svg>
 
                         <input
+                            v-model="query"
                             type="text"
                             placeholder="Cari dokumen..."
                             class="ml-[10px] w-full bg-transparent outline-none border-none text-[13px] text-[#555] placeholder-[#B9BDC7]"
@@ -139,6 +195,7 @@ const closeModal = () => {
                     <!-- Semua -->
                     <button
                         type="button"
+                        @click="resetFilters"
                         class="h-[40px] px-[22px] rounded-[9px] bg-[#464995] text-white text-[13px] font-semibold"
                     >
                         Semua
@@ -238,6 +295,7 @@ const closeModal = () => {
                     <!-- Ekspor PDF -->
                     <button
                         type="button"
+                        @click="exportPdf"
                         class="h-[40px] w-[122px] rounded-[9px] bg-[#FF9A68] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px]"
                     >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -258,6 +316,7 @@ const closeModal = () => {
                     <!-- Pulihkan -->
                     <button
                         type="button"
+                        @click="toggleRestore"
                         class="h-[40px] w-[122px] rounded-[9px] bg-[#5FD16B] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px]"
                     >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -375,7 +434,7 @@ const closeModal = () => {
                             <td class="border border-[#E0E0E0] text-center text-[13px]">
                                 <div class="flex items-center justify-center gap-[12px]">
                                     <!-- Lihat -->
-                                    <button type="button" title="Lihat">
+                                    <button type="button" title="Lihat" @click="openEdit(document)">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                                             <path
                                                 d="M2.5 12C4.5 8.5 7.8 6.5 12 6.5C16.2 6.5 19.5 8.5 21.5 12C19.5 15.5 16.2 17.5 12 17.5C7.8 17.5 4.5 15.5 2.5 12Z"
@@ -387,7 +446,7 @@ const closeModal = () => {
                                     </button>
 
                                     <!-- Edit -->
-                                    <button type="button" title="Edit">
+                                    <button v-if="!restoreMode" type="button" title="Edit" @click="openEdit(document)">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                                             <path
                                                 d="M4 20H8L19 9L15 5L4 16V20Z"
@@ -400,7 +459,7 @@ const closeModal = () => {
                                     </button>
 
                                     <!-- Hapus -->
-                                    <button type="button" title="Hapus">
+                                    <button v-if="!restoreMode" type="button" title="Hapus" @click="destroyDocument(document)">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                                             <path d="M5 7H19" stroke="#EF4444" stroke-width="1.7" stroke-linecap="round" />
                                             <path
@@ -415,6 +474,14 @@ const closeModal = () => {
                                                 stroke-width="1.7"
                                                 stroke-linejoin="round"
                                             />
+                                        </svg>
+                                    </button>
+
+                                    <!-- Pulihkan item -->
+                                    <button v-else type="button" title="Pulihkan" @click="restoreDocument(document)">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                            <path d="M20 11A8 8 0 1 0 18 16" stroke="#5FD16B" stroke-width="1.8" stroke-linecap="round" />
+                                            <path d="M20 5V11H14" stroke="#5FD16B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                                         </svg>
                                     </button>
                                 </div>

@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Enums\JenisDokumen;
+use App\Enums\KategoriDokumen;
+use App\Enums\Lingkup;
+use App\Enums\StatusDokumen;
+use App\Support\MasaRetensi;
+use Illuminate\Validation\Rule;
+
+class StoreDocumentRequest extends ApiFormRequest
+{
+    protected function prepareForValidation(): void
+    {
+        $this->mergeCamelCase([
+            'tanggal_rilis' => 'tanggalRilis',
+            'masa_retensi' => 'masaRetensi',
+            'tanggal_akhir_retensi' => 'tanggalAkhirRetensi',
+        ]);
+
+        if (! $this->filled('versi')) {
+            $this->merge(['versi' => '1.0']);
+        }
+
+        if ($this->filled('masa_retensi')) {
+            $masaRetensi = MasaRetensi::normalize($this->string('masa_retensi')->toString());
+            $this->merge([
+                'masa_retensi' => $masaRetensi,
+                'tanggal_akhir_retensi' => MasaRetensi::endDate(
+                    $this->input('tanggal_rilis'),
+                    $masaRetensi,
+                ),
+            ]);
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'nomor' => ['required', 'string', 'max:100', 'unique:documents,nomor'],
+            'nama' => ['required', 'string', 'max:255'],
+            'lingkup' => ['required', Rule::enum(Lingkup::class)],
+            'kategori' => ['required', Rule::enum(KategoriDokumen::class)],
+            'jenis' => ['required', Rule::enum(JenisDokumen::class)],
+            'klasifikasi' => ['required', 'string', 'max:150'],
+            'versi' => ['nullable', 'string', 'max:50'],
+            'tanggal_rilis' => ['required', 'date'],
+            'status' => ['required', Rule::enum(StatusDokumen::class)],
+            'masa_retensi' => ['required', 'string', 'max:50'],
+            'tanggal_akhir_retensi' => ['nullable', 'date'],
+        ];
+    }
+}

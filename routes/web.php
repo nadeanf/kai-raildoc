@@ -1,16 +1,21 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DistributionController;
+use App\Http\Controllers\DocumentController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Dashboard');
-});
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::get('/dokumen', function () {
-    return Inertia::render('Dokumen');
-});
+Route::get('/dokumen', [DocumentController::class, 'index'])->name('dokumen.index');
+Route::post('/dokumen', [DocumentController::class, 'store'])->name('dokumen.store');
+Route::put('/dokumen/{document}', [DocumentController::class, 'update'])->name('dokumen.update');
+Route::delete('/dokumen/{document}', [DocumentController::class, 'destroy'])->name('dokumen.destroy');
+Route::post('/dokumen/{document}/restore', [DocumentController::class, 'restore'])->name('dokumen.restore');
+Route::get('/dokumen-export', [DocumentController::class, 'export'])->name('dokumen.export');
 
-Route::get('/distribusi', function () {
-    return Inertia::render('Distribusi');
-});
+Route::get('/distribusi', [DistributionController::class, 'index'])->name('distribusi.index');
+Route::post('/distribusi', [DistributionController::class, 'store'])->name('distribusi.store');
+Route::put('/distribusi/{distribution}', [DistributionController::class, 'update'])->name('distribusi.update');
+Route::delete('/distribusi/{distribution}', [DistributionController::class, 'destroy'])->name('distribusi.destroy');
+Route::get('/distribusi-export', [DistributionController::class, 'export'])->name('distribusi.export');

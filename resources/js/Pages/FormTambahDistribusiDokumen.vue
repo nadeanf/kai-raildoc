@@ -14,6 +14,7 @@ const isEdit = ref(false)
 
 const form = useForm({
     tanggal: '',
+    document_id: '',
     jenis_informasi: '',
     nama_informasi_dokumen: '',
     pelaksana_distribusi: '',
@@ -32,13 +33,14 @@ watch(() => props.show, (val) => {
     if (val) {
         if (props.distribution) {
             isEdit.value = true
-            form.tanggal = props.distribution.tanggal
+            form.tanggal = props.distribution.tanggal_raw ?? props.distribution.tanggal
             form.jenis_informasi = props.distribution.jenis_informasi ?? props.distribution.jenis
-            form.nama_informasi_dokumen = props.distribution.nama_informasi_dokumen ?? props.distribution.nama_dokumen
+            form.nama_informasi_dokumen = props.distribution.nama_informasi_dokumen ?? props.distribution.nama_dokumen ?? props.distribution.nama
             form.pelaksana_distribusi = props.distribution.pelaksana_distribusi ?? props.distribution.pelaksana
             form.pihak_pengguna_penerima = props.distribution.pihak_pengguna_penerima ?? props.distribution.penerima
             form.sarana_media_distribusi = props.distribution.sarana_media_distribusi ?? props.distribution.sarana
             form.keterangan = props.distribution.keterangan
+            form.document_id = props.distribution.document_id
         } else {
             isEdit.value = false
             form.reset()
@@ -63,7 +65,7 @@ const close = () => {
 
 const submit = () => {
     if (isEdit.value) {
-        form.put(`/distribusi/${props.distribution.id_distribusi}`, {
+        form.put(`/distribusi/${props.distribution.id_distribusi ?? props.distribution.id}`, {
             preserveScroll: true,
             onSuccess: () => emit('saved'),
         })

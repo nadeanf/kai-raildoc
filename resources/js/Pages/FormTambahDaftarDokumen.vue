@@ -45,10 +45,11 @@ watch(() => props.show, (val) => {
             form.klasifikasi = props.document.klasifikasi
             form.status = props.document.status
             form.versi = props.document.versi
-            form.masa_retensi = props.document.masa_retensi
+            form.masa_retensi = props.document.tanggal_akhir_retensi || props.document.masa_retensi
         } else {
             isEdit.value = false
             form.reset()
+            form.ruang_lingkup = 'Internal'
         }
     }
 })
@@ -75,7 +76,7 @@ const close = () => {
 
 const submit = () => {
     if (isEdit.value) {
-        form.put(`/dokumen/${props.document.id_dokumen}`, {
+        form.put(`/dokumen/${props.document.id_dokumen ?? props.document.id}`, {
             preserveScroll: true,
             onSuccess: () => emit('saved'),
         })
