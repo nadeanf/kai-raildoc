@@ -278,7 +278,8 @@ const submit = () => {
                         <label class="text-[12px] font-semibold text-[#1F2130]">Masa Retensi</label>
                         <input
                             v-model="form.masa_retensi"
-                            type="date"
+                            type="text"
+                            placeholder="cth. 5 Tahun"
                             class="mt-[6px] h-[38px] w-full rounded-[7px] border border-[#DCDCDC] bg-[#F5F5F5] px-[12px] text-[12px] outline-none focus:border-[#464995]"
                         />
                     </div>
