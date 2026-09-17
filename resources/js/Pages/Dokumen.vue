@@ -107,6 +107,11 @@ const toggleRestore = () => {
     applyFilters({ trashed: restoreMode.value ? 1 : undefined })
 }
 
+const backToDaftarAktif = () => {
+    restoreMode.value = false
+    applyFilters({ trashed: undefined })
+}
+
 const showExportModal = ref(false)
 
 const openExportModal = () => {
@@ -135,7 +140,7 @@ const closeDetailModal = () => {
     <MainLayout>
 
         <!-- Statistik Dokumen -->
-        <section class="grid grid-cols-3 gap-[32px]">
+        <section v-if="!restoreMode" class="grid grid-cols-3 gap-[32px]">
 
             <!-- Total Dokumen -->
             <div class="h-[108px] rounded-[14px] border border-[#DEDEDE] bg-white flex items-center px-[34px]">
@@ -198,6 +203,19 @@ const closeDetailModal = () => {
             </div>
 
         </section>
+
+        <!-- Kembali ke Daftar Dokumen (tampilan tidak aktif) -->
+        <button
+            v-else
+            type="button"
+            @click="backToDaftarAktif"
+            class="flex items-center gap-[8px] text-[14px] text-[#8A8D97] hover:text-[#555]"
+        >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Kembali ke Daftar Dokumen
+        </button>
 
 
         <!-- Tabel Dokumen -->
@@ -326,8 +344,7 @@ const closeDetailModal = () => {
                 </div>
 
 
-                <!-- Tombol kanan -->
-                <div class="flex items-center gap-[11px]">
+                <div v-if="!restoreMode" class="flex items-center gap-[11px]">
 
                     <!-- Tambah -->
                     <button
@@ -361,23 +378,23 @@ const closeDetailModal = () => {
                     </button>
 
 
-                    <!-- Pulihkan -->
+                    <!-- Tidak Aktif -->
                     <button
                         type="button"
                         @click="toggleRestore"
-                        class="h-[40px] w-[122px] rounded-[9px] bg-[#5FD16B] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px]"
+                        class="h-[40px] w-[122px] rounded-[9px] bg-[#8A8D97] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px]"
                     >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 11A8 8 0 1 0 18 16" stroke="white" stroke-width="1.8" stroke-linecap="round" />
+                            <circle cx="12" cy="12" r="9" stroke="white" stroke-width="1.8" />
                             <path
-                                d="M20 5V11H14"
+                                d="M12 7V12L15.5 14"
                                 stroke="white"
                                 stroke-width="1.8"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
                             />
                         </svg>
-                        Pulihkan
+                        Tidak Aktif
                     </button>
 
                 </div>
@@ -385,7 +402,7 @@ const closeDetailModal = () => {
             </div>
 
 
-            <!-- Table (scroll menyamping, scrollbar native bergaya + tombol panah) -->
+            <!-- Table  -->
             <div class="table-scroll px-[8px] pb-[20px] overflow-x-scroll">
 
                 <table class="min-w-[1450px] w-full border-collapse table-fixed">
@@ -408,11 +425,12 @@ const closeDetailModal = () => {
                             </th>
 
                             <th class="w-[112px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
-                                Lingkup
+                                {{ restoreMode ? 'Jenis Dokumen' : 'Lingkup' }}
                             </th>
 
                             <th class="w-[120px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
-                                Klasifikasi<br>Akses
+                                <template v-if="restoreMode">Klasifikasi</template>
+                                <template v-else>Klasifikasi<br>Akses</template>
                             </th>
 
                             <th class="w-[80px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A]">
@@ -481,34 +499,61 @@ const closeDetailModal = () => {
 
                             <td class="border border-[#E0E0E0] text-center text-[13px]">
                                 <div class="flex items-center justify-center gap-[12px]">
-                                    <!-- Lihat -->
-                                    <button type="button" title="Lihat" @click="openDetail(document)">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                            <path
-                                                d="M2.5 12C4.5 8.5 7.8 6.5 12 6.5C16.2 6.5 19.5 8.5 21.5 12C19.5 15.5 16.2 17.5 12 17.5C7.8 17.5 4.5 15.5 2.5 12Z"
-                                                stroke="#3D78E8"
-                                                stroke-width="1.8"
-                                            />
-                                            <circle cx="12" cy="12" r="2.5" stroke="#3D78E8" stroke-width="1.8" />
-                                        </svg>
-                                    </button>
+                                    <template v-if="!restoreMode">
+                                        <!-- Lihat -->
+                                        <button type="button" title="Lihat" @click="openDetail(document)">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                                <path
+                                                    d="M2.5 12C4.5 8.5 7.8 6.5 12 6.5C16.2 6.5 19.5 8.5 21.5 12C19.5 15.5 16.2 17.5 12 17.5C7.8 17.5 4.5 15.5 2.5 12Z"
+                                                    stroke="#3D78E8"
+                                                    stroke-width="1.8"
+                                                />
+                                                <circle cx="12" cy="12" r="2.5" stroke="#3D78E8" stroke-width="1.8" />
+                                            </svg>
+                                        </button>
 
-                                    <!-- Edit -->
-                                    <button v-if="!restoreMode" type="button" title="Edit" @click="openEdit(document)">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                            <path
-                                                d="M4 20H8L19 9L15 5L4 16V20Z"
-                                                stroke="#F0B900"
-                                                stroke-width="1.7"
-                                                stroke-linejoin="round"
-                                            />
-                                            <path d="M13.5 6.5L17.5 10.5" stroke="#F0B900" stroke-width="1.7" />
-                                        </svg>
-                                    </button>
+                                        <!-- Edit -->
+                                        <button type="button" title="Edit" @click="openEdit(document)">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                                <path
+                                                    d="M4 20H8L19 9L15 5L4 16V20Z"
+                                                    stroke="#F0B900"
+                                                    stroke-width="1.7"
+                                                    stroke-linejoin="round"
+                                                />
+                                                <path d="M13.5 6.5L17.5 10.5" stroke="#F0B900" stroke-width="1.7" />
+                                            </svg>
+                                        </button>
 
-                                    <!-- Hapus -->
-                                    <button v-if="!restoreMode" type="button" title="Hapus" @click="destroyDocument(document)">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                        <!-- Hapus -->
+                                        <button type="button" title="Hapus" @click="destroyDocument(document)">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                                <path d="M5 7H19" stroke="#EF4444" stroke-width="1.7" stroke-linecap="round" />
+                                                <path
+                                                    d="M9 7V5H15V7"
+                                                    stroke="#EF4444"
+                                                    stroke-width="1.7"
+                                                    stroke-linecap="round"
+                                                />
+                                                <path
+                                                    d="M7 7L8 20H16L17 7"
+                                                    stroke="#EF4444"
+                                                    stroke-width="1.7"
+                                                    stroke-linejoin="round"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </template>
+
+                                    <!-- Hapus Permanen -->
+                                    <button
+                                        v-else
+                                        type="button"
+                                        title="Hapus Permanen"
+                                        @click="destroyDocument(document)"
+                                        class="w-[28px] h-[28px] rounded-[7px] bg-[#FDE2E2] flex items-center justify-center mx-auto"
+                                    >
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                                             <path d="M5 7H19" stroke="#EF4444" stroke-width="1.7" stroke-linecap="round" />
                                             <path
                                                 d="M9 7V5H15V7"
@@ -522,14 +567,6 @@ const closeDetailModal = () => {
                                                 stroke-width="1.7"
                                                 stroke-linejoin="round"
                                             />
-                                        </svg>
-                                    </button>
-
-                                    <!-- Pulihkan item -->
-                                    <button v-else type="button" title="Pulihkan" @click="restoreDocument(document)">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                            <path d="M20 11A8 8 0 1 0 18 16" stroke="#5FD16B" stroke-width="1.8" stroke-linecap="round" />
-                                            <path d="M20 5V11H14" stroke="#5FD16B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                                         </svg>
                                     </button>
                                 </div>
@@ -557,7 +594,9 @@ const closeDetailModal = () => {
 
         <KonfirmasiHapus
             :show="showConfirmDelete"
-            :message="`Yakin mau hapus dokumen ${documentToDelete?.nama}?`"
+            :message="restoreMode
+                ? `Yakin mau hapus permanen dokumen ${documentToDelete?.nama}? Data tidak bisa dikembalikan.`
+                : `Yakin mau hapus dokumen ${documentToDelete?.nama}?`"
             @cancel="cancelDelete"
             @confirm="confirmDelete"
         />
@@ -601,7 +640,7 @@ const closeDetailModal = () => {
     background-color: #9494A2;
 }
 
-/* Cuma tombol panah kiri yang ditampilkan */
+/* tombol back */
 .table-scroll::-webkit-scrollbar-button:horizontal:decrement {
     display: block;
     width: 18px;

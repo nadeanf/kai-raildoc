@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { router } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDistribusiDokumen from './FormTambahDistribusiDokumen.vue'
+import DetailDistribusiDokumen from './DetailDistribusiDokumen.vue'
 
 const props = defineProps({
     distributions: { type: Array, default: () => [] },
@@ -81,6 +82,19 @@ const exportPdf = () => {
     if (selectedSarana.value !== 'Sarana') params.set('sarana', selectedSarana.value)
     window.location.href = `/distribusi-export?${params.toString()}`
 }
+
+const showDetailModal = ref(false)
+const viewingDistribution = ref(null)
+
+const openDetail = (distribution) => {
+    viewingDistribution.value = distribution
+    showDetailModal.value = true
+}
+
+const closeDetailModal = () => {
+    showDetailModal.value = false
+}
+
 </script>
 
 <template>
@@ -435,7 +449,7 @@ const exportPdf = () => {
                                 <div class="flex items-center justify-center gap-[12px]">
 
                                     <!-- Lihat -->
-                                    <button type="button" title="Lihat" @click="openEdit(distribution)">
+                                    <button type="button" title="Lihat" @click="openDetail(distribution)">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                                             <path
                                                 d="M2.5 12C4.5 8.5 7.8 6.5 12 6.5C16.2 6.5 19.5 8.5 21.5 12C19.5 15.5 16.2 17.5 12 17.5C7.8 17.5 4.5 15.5 2.5 12Z"
@@ -483,6 +497,12 @@ const exportPdf = () => {
             :documents="documents"
             @close="closeModal"
             @saved="closeModal"
+        />
+
+        <DetailDistribusiDokumen
+            :show="showDetailModal"
+            :distribution="viewingDistribution"
+            @close="closeDetailModal"
         />
 
     </MainLayout>
