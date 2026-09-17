@@ -6,6 +6,8 @@ use App\Enums\JenisDokumen;
 use App\Enums\KategoriDokumen;
 use App\Enums\Lingkup;
 use App\Enums\StatusDokumen;
+use App\Exports\DocumentImportTemplateExport;
+use App\Imports\DocumentsImport;
 use App\Models\Document;
 use App\Support\DocumentPdfExporter;
 use App\Support\DocumentRetensi;
@@ -16,6 +18,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class DocumentController extends Controller
@@ -132,6 +136,47 @@ class DocumentController extends Controller
         return $exporter->download($documents, $kategori);
     }
 
+    public function template(): BinaryFileResponse
+    {
+        return Excel::download(
+            new DocumentImportTemplateExport,
+            'template-import-dokumen.xlsx'
+        );
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+        ], [
+            'file.required' => 'Pilih file Excel terlebih dahulu.',
+            'file.mimes' => 'File harus berformat Excel (.xlsx, .xls) atau CSV.',
+        ]);
+
+        $import = new DocumentsImport;
+
+        Excel::import($import, $request->file('file'));
+
+        $failures = $import->failureMessages();
+        $imported = $import->imported;
+
+        if ($imported === 0 && $failures !== []) {
+            return redirect()
+                ->route('dokumen.index')
+                ->withErrors(['file' => $failures]);
+        }
+
+        $message = $imported.' dokumen berhasil diimpor.';
+
+        if ($failures !== []) {
+            $message .= ' Sebagian baris gagal: '.implode(' | ', array_slice($failures, 0, 5));
+        }
+
+        return redirect()
+            ->route('dokumen.index')
+            ->with('success', $message);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -200,7 +245,7 @@ class DocumentController extends Controller
         if (
             ($data['status'] ?? null) === StatusDokumen::Aktif->value
             && ! empty($data['tanggal_akhir_retensi'])
-            && Carbon::parse($data['tanggal_akhir_retensi'])->lt(Carbon::today())
+            && Carbon::parse($data['tanggal_akhir_retensi'])->lt(Carbon::now())
         ) {
             $data['status'] = StatusDokumen::TidakAktif->value;
         }
@@ -229,7 +274,7 @@ class DocumentController extends Controller
             'status' => $document->status->value,
             'retensi' => $document->masa_retensi,
             'masa_retensi' => $document->masa_retensi,
-            'tanggal_akhir_retensi' => $document->tanggal_akhir_retensi?->toDateString(),
+            'tanggal_akhir_retensi' => $document->tanggal_akhir_retensi?->format('Y-m-d H:i:s'),
             'deleted' => $document->status === StatusDokumen::TidakAktif,
         ];
     }

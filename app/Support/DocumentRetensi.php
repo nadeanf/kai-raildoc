@@ -19,7 +19,7 @@ class DocumentRetensi
         return Document::query()
             ->where('status', StatusDokumen::Aktif)
             ->whereNotNull('tanggal_akhir_retensi')
-            ->whereDate('tanggal_akhir_retensi', '<', Carbon::today())
+            ->where('tanggal_akhir_retensi', '<', Carbon::now())
             ->update(['status' => StatusDokumen::TidakAktif]);
     }
 
