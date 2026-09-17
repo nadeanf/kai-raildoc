@@ -344,6 +344,7 @@ const closeDetailModal = () => {
                 </div>
 
 
+                <!-- Tombol kanan (disembunyikan di tampilan tidak aktif) -->
                 <div v-if="!restoreMode" class="flex items-center gap-[11px]">
 
                     <!-- Tambah -->
@@ -385,9 +386,9 @@ const closeDetailModal = () => {
                         class="h-[40px] w-[122px] rounded-[9px] bg-[#8A8D97] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px]"
                     >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="12" r="9" stroke="white" stroke-width="1.8" />
+                            <path d="M12 3V11" stroke="white" stroke-width="1.8" stroke-linecap="round" />
                             <path
-                                d="M12 7V12L15.5 14"
+                                d="M7 5.5C5.15 6.9 4 9.1 4 11.5C4 15.6 7.35 19 11.5 19C15.65 19 19 15.6 19 11.5C19 9.1 17.85 6.9 16 5.5"
                                 stroke="white"
                                 stroke-width="1.8"
                                 stroke-linecap="round"
@@ -402,7 +403,7 @@ const closeDetailModal = () => {
             </div>
 
 
-            <!-- Table  -->
+            <!-- Table (scroll menyamping, scrollbar native bergaya + tombol panah) -->
             <div class="table-scroll px-[8px] pb-[20px] overflow-x-scroll">
 
                 <table class="min-w-[1450px] w-full border-collapse table-fixed">
@@ -640,7 +641,7 @@ const closeDetailModal = () => {
     background-color: #9494A2;
 }
 
-/* tombol back */
+/* Cuma tombol panah kiri yang ditampilkan */
 .table-scroll::-webkit-scrollbar-button:horizontal:decrement {
     display: block;
     width: 18px;
