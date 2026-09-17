@@ -5,6 +5,7 @@ import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDaftarDokumen from './FormTambahDaftarDokumen.vue'
 import KonfirmasiHapus from './KonfirmasiHapus.vue'
 import PreviewExportDafDoc from './PreviewExportDafDoc.vue'
+import DetailDaftarDokumen from './DetailDaftarDokumen.vue'
 
 const props = defineProps({
     documents: { type: Array, default: () => [] },
@@ -115,6 +116,19 @@ const openExportModal = () => {
 const closeExportModal = () => {
     showExportModal.value = false
 }
+
+const showDetailModal = ref(false)
+const viewingDocument = ref(null)
+
+const openDetail = (document) => {
+    viewingDocument.value = document
+    showDetailModal.value = true
+}
+
+const closeDetailModal = () => {
+    showDetailModal.value = false
+}
+
 </script>
 
 <template>
@@ -468,7 +482,7 @@ const closeExportModal = () => {
                             <td class="border border-[#E0E0E0] text-center text-[13px]">
                                 <div class="flex items-center justify-center gap-[12px]">
                                     <!-- Lihat -->
-                                    <button type="button" title="Lihat" @click="openEdit(document)">
+                                    <button type="button" title="Lihat" @click="openDetail(document)">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                                             <path
                                                 d="M2.5 12C4.5 8.5 7.8 6.5 12 6.5C16.2 6.5 19.5 8.5 21.5 12C19.5 15.5 16.2 17.5 12 17.5C7.8 17.5 4.5 15.5 2.5 12Z"
@@ -552,6 +566,12 @@ const closeExportModal = () => {
             :show="showExportModal"
             :documents="documents"
             @close="closeExportModal"
+        />
+
+        <DetailDaftarDokumen
+            :show="showDetailModal"
+            :document="viewingDocument"
+            @close="closeDetailModal"
         />
 
     </MainLayout>
