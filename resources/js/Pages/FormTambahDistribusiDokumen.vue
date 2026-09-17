@@ -72,7 +72,10 @@ const submit = () => {
     } else {
         form.post('/distribusi', {
             preserveScroll: true,
-            onSuccess: () => emit('saved'),
+            onSuccess: () => {
+                form.reset()
+                emit('saved')
+            },
         })
     }
 }

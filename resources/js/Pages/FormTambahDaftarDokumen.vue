@@ -83,7 +83,11 @@ const submit = () => {
     } else {
         form.post('/dokumen', {
             preserveScroll: true,
-            onSuccess: () => emit('saved'),
+            onSuccess: () => {
+                form.reset()
+                form.ruang_lingkup = 'Internal'
+                emit('saved')
+            },
         })
     }
 }
