@@ -211,7 +211,12 @@ const exportPdf = () => {
                     <button
                         type="button"
                         @click="resetFilters"
-                        class="h-[40px] px-[22px] rounded-[9px] bg-[#464995] text-white text-[13px] font-semibold"
+                        :class="[
+                            'h-[40px] px-[22px] rounded-[9px] text-[13px] font-semibold',
+                            selectedJenis === 'Jenis Distribusi' && selectedSarana === 'Sarana'
+                                ? 'bg-[#464995] text-white'
+                                : 'border border-[#DCDCDC] bg-[#F8F8F8] text-[#555A63]'
+                        ]"
                     >
                         Semua
                     </button>
@@ -222,14 +227,19 @@ const exportPdf = () => {
                         <button
                             type="button"
                             @click="showJenis = !showJenis"
-                            class="h-[40px] min-w-[92px] px-[14px] rounded-[9px] border border-[#DCDCDC] bg-[#F8F8F8] text-[13px] text-[#555A63] flex items-center justify-between gap-[8px]"
+                            :class="[
+                                'h-[40px] min-w-[92px] px-[14px] rounded-[9px] text-[13px] flex items-center justify-between gap-[8px]',
+                                selectedJenis !== 'Jenis Distribusi'
+                                    ? 'bg-[#464995] text-white'
+                                    : 'border border-[#DCDCDC] bg-[#F8F8F8] text-[#555A63]'
+                            ]"
                         >
                             <span>{{ selectedJenis }}</span>
 
                             <svg width="11" height="7" viewBox="0 0 8 5" fill="none">
                                 <path
                                     d="M1 1L4 4L7 1"
-                                    stroke="#777777"
+                                    :stroke="selectedJenis !== 'Jenis Distribusi' ? '#FFFFFF' : '#777777'"
                                     stroke-width="1"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
@@ -254,19 +264,24 @@ const exportPdf = () => {
                     </div>
 
 
-                    <!-- Sarana (satu-satunya, dropdown yang jalan) -->
+                    <!-- Sarana -->
                     <div class="relative">
                         <button
                             type="button"
                             @click="showSarana = !showSarana"
-                            class="h-[40px] min-w-[92px] px-[14px] rounded-[9px] border border-[#DCDCDC] bg-[#F8F8F8] text-[13px] text-[#555A63] flex items-center justify-between gap-[8px]"
+                            :class="[
+                                'h-[40px] min-w-[92px] px-[14px] rounded-[9px] text-[13px] flex items-center justify-between gap-[8px]',
+                                selectedSarana !== 'Sarana'
+                                    ? 'bg-[#464995] text-white'
+                                    : 'border border-[#DCDCDC] bg-[#F8F8F8] text-[#555A63]'
+                            ]"
                         >
                             <span>{{ selectedSarana }}</span>
 
                             <svg width="11" height="7" viewBox="0 0 8 5" fill="none">
                                 <path
                                     d="M1 1L4 4L7 1"
-                                    stroke="#777777"
+                                    :stroke="selectedSarana !== 'Sarana' ? '#FFFFFF' : '#777777'"
                                     stroke-width="1"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
@@ -468,7 +483,7 @@ const exportPdf = () => {
             :documents="documents"
             @close="closeModal"
             @saved="closeModal"
-/>
+        />
 
     </MainLayout>
 </template>
