@@ -1,10 +1,7 @@
 <table class="header">
     <tr>
         <td class="logo-cell">
-            <div class="kai-mark">
-                <span class="kai-k">K</span><span class="kai-a">A</span><span class="kai-i">I</span>
-            </div>
-            <div class="swoosh"></div>
+            <img src="{{ public_path('images/kai-logo.png') }}" alt="KAI" style="width: 100px; height: auto;">
         </td>
         <td class="title-cell">
             <div class="company">{{ $company }}</div>
