@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 class MasaRetensi
 {
     /**
-     * Normalize free input ("3", "3 tahun", "3 Tahun") into "3 Tahun".
+     * Normalize input into "3 Tahun", "3 Jam", or "3 Menit".
      */
     public static function normalize(?string $value): ?string
     {
@@ -16,34 +16,75 @@ class MasaRetensi
             return null;
         }
 
-        if (preg_match('/(\d+)/', $value, $matches) !== 1) {
-            return trim($value);
+        $value = trim($value);
+
+        if (preg_match('/(\d+)\s*(menit|mnt|minute|minutes)/i', $value, $matches) === 1) {
+            return ((int) $matches[1]).' Menit';
         }
 
-        $years = (int) $matches[1];
+        if (preg_match('/(\d+)\s*(jam|hour|hours)/i', $value, $matches) === 1) {
+            return ((int) $matches[1]).' Jam';
+        }
 
-        return $years.' Tahun';
+        if (preg_match('/(\d+)/', $value, $matches) !== 1) {
+            return $value;
+        }
+
+        return ((int) $matches[1]).' Tahun';
+    }
+
+    /**
+     * @return array{amount: int, unit: string}|null
+     */
+    public static function parse(?string $value): ?array
+    {
+        $normalized = self::normalize($value);
+
+        if ($normalized === null || preg_match('/^(\d+)\s+(Tahun|Jam|Menit)$/', $normalized, $matches) !== 1) {
+            return null;
+        }
+
+        return [
+            'amount' => (int) $matches[1],
+            'unit' => $matches[2],
+        ];
     }
 
     public static function years(?string $value): ?int
     {
-        $normalized = self::normalize($value);
+        $parsed = self::parse($value);
 
-        if ($normalized === null || preg_match('/(\d+)/', $normalized, $matches) !== 1) {
+        if ($parsed === null || $parsed['unit'] !== 'Tahun') {
             return null;
         }
 
-        return (int) $matches[1];
+        return $parsed['amount'];
     }
 
+    /**
+     * Hitung akhir retensi.
+     * Tahun dihitung dari tanggal rilis; Menit/Jam dari waktu simpan (untuk uji coba).
+     */
     public static function endDate(CarbonInterface|string|null $tanggalRilis, ?string $masaRetensi): ?string
     {
-        $years = self::years($masaRetensi);
+        $parsed = self::parse($masaRetensi);
 
-        if ($tanggalRilis === null || $years === null) {
+        if ($parsed === null) {
             return null;
         }
 
-        return Carbon::parse($tanggalRilis)->addYears($years)->toDateString();
+        if ($parsed['unit'] === 'Menit') {
+            return Carbon::now()->addMinutes($parsed['amount'])->toDateTimeString();
+        }
+
+        if ($parsed['unit'] === 'Jam') {
+            return Carbon::now()->addHours($parsed['amount'])->toDateTimeString();
+        }
+
+        if ($tanggalRilis === null) {
+            return null;
+        }
+
+        return Carbon::parse($tanggalRilis)->addYears($parsed['amount'])->toDateTimeString();
     }
 }

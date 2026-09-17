@@ -39,7 +39,7 @@ class Document extends Model
             'jenis' => JenisDokumen::class,
             'status' => StatusDokumen::class,
             'tanggal_rilis' => 'date',
-            'tanggal_akhir_retensi' => 'date',
+            'tanggal_akhir_retensi' => 'datetime',
         ];
     }
 

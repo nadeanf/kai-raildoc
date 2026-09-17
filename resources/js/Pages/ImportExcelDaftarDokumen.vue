@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { router } from '@inertiajs/vue3'
 
 const props = defineProps({
     show: { type: Boolean, default: false },
@@ -56,38 +57,44 @@ const removeFile = () => {
 }
 
 const downloadTemplate = () => {
-    // TODO: sesuaikan dengan route backend untuk download template excel
-    // contoh: window.location.href = '/dokumen/import/template'
+    window.location.href = '/dokumen-template'
 }
 
 const isSubmitting = ref(false)
+const errorMessage = ref('')
 
 const submitImport = () => {
     if (!selectedFile.value) {
-        alert('Pilih file terlebih dahulu.')
+        errorMessage.value = 'Pilih file terlebih dahulu.'
         return
     }
 
-    // TODO: sesuaikan dengan route backend untuk proses import excel
-    // contoh:
-    // const formData = new FormData()
-    // formData.append('file', selectedFile.value)
-    // isSubmitting.value = true
-    // router.post('/dokumen/import', formData, {
-    //     forceFormData: true,
-    //     onFinish: () => { isSubmitting.value = false },
-    //     onSuccess: () => {
-    //         emit('imported')
-    //         closeModal()
-    //     },
-    // })
+    errorMessage.value = ''
 
-    emit('imported')
-    closeModal()
+    const formData = new FormData()
+    formData.append('file', selectedFile.value)
+
+    isSubmitting.value = true
+
+    router.post('/dokumen-import', formData, {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            emit('imported')
+            closeModal()
+        },
+        onError: (errors) => {
+            errorMessage.value = errors.file ?? 'Gagal mengimpor file. Coba lagi.'
+        },
+        onFinish: () => {
+            isSubmitting.value = false
+        },
+    })
 }
 
 const closeModal = () => {
     selectedFile.value = null
+    errorMessage.value = ''
     if (fileInput.value) fileInput.value.value = ''
     emit('close')
 }
@@ -145,11 +152,12 @@ const closeModal = () => {
                 <p class="text-[13px] font-semibold text-[#2B2E36] mb-[8px]">File Data</p>
 
                 <div
+                    @click="openBrowse"
                     @drop.prevent="onDrop"
                     @dragover.prevent="onDragOver"
                     @dragleave.prevent="onDragLeave"
                     :class="[
-                        'h-[170px] rounded-[10px] border-2 border-dashed flex items-center justify-center text-center px-[16px] transition-colors',
+                        'h-[170px] rounded-[10px] border-2 border-dashed flex items-center justify-center text-center px-[16px] transition-colors cursor-pointer',
                         isDragging ? 'border-[#464995] bg-[#F5F5FA]' : 'border-[#D8D8DE] bg-white'
                     ]"
                 >
@@ -168,7 +176,7 @@ const closeModal = () => {
                             <path d="M14 3V8H19" stroke="#464995" stroke-width="1.7" stroke-linejoin="round" />
                         </svg>
                         <span class="font-medium">{{ selectedFile.name }}</span>
-                        <button type="button" @click="removeFile" class="text-[#EF4444] hover:underline text-[12px]">
+                        <button type="button" @click.stop="removeFile" class="text-[#EF4444] hover:underline text-[12px]">
                             Hapus
                         </button>
                     </div>
@@ -181,6 +189,10 @@ const closeModal = () => {
                     class="hidden"
                     @change="onFileChange"
                 />
+
+                <p v-if="errorMessage" class="mt-[8px] text-[12px] text-[#EF4444]">
+                    {{ errorMessage }}
+                </p>
             </div>
 
             <!-- Browse -->
