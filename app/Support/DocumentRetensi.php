@@ -9,10 +9,13 @@ use Illuminate\Support\Carbon;
 class DocumentRetensi
 {
     /**
-     * Mark active documents as inactive when retention end date has passed.
+     * Expired documents become Tidak Aktif and leave the active list.
+     * Soft-deleted legacy rows are aligned to the same status.
      */
     public static function syncExpired(): int
     {
+        self::reconcileSoftDeleted();
+
         return Document::query()
             ->where('status', StatusDokumen::Aktif)
             ->whereNotNull('tanggal_akhir_retensi')
@@ -21,30 +24,47 @@ class DocumentRetensi
     }
 
     /**
-     * Reactivate an inactive document and renew retention from today.
+     * Convert soft-deleted documents into Tidak Aktif.
      */
-    public static function restore(Document $document): Document
+    public static function reconcileSoftDeleted(): int
     {
-        $tanggalAkhir = MasaRetensi::endDate(Carbon::today(), $document->masa_retensi)
-            ?? Carbon::today()->addYear()->toDateString();
+        $count = 0;
+
+        Document::onlyTrashed()->each(function (Document $document) use (&$count) {
+            $document->restore();
+            $document->update(['status' => StatusDokumen::TidakAktif]);
+            $count++;
+        });
+
+        return $count;
+    }
+
+    /**
+     * Remove document from the active list (status Tidak Aktif).
+     */
+    public static function deactivate(Document $document): Document
+    {
+        if ($document->trashed()) {
+            $document->restore();
+        }
 
         $document->update([
-            'status' => StatusDokumen::Aktif,
-            'tanggal_akhir_retensi' => $tanggalAkhir,
+            'status' => StatusDokumen::TidakAktif,
         ]);
 
         return $document->refresh();
     }
 
     /**
-     * Move document to inactive list (Pulihkan).
+     * Permanently delete an inactive document (and its distributions).
      */
-    public static function deactivate(Document $document): Document
+    public static function purge(Document $document): void
     {
-        $document->update([
-            'status' => StatusDokumen::TidakAktif,
-        ]);
+        if ($document->status !== StatusDokumen::TidakAktif) {
+            throw new \InvalidArgumentException('Hanya dokumen tidak aktif yang bisa dihapus permanen.');
+        }
 
-        return $document->refresh();
+        $document->distributions()->delete();
+        $document->forceDelete();
     }
 }

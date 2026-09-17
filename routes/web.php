@@ -11,7 +11,6 @@ Route::get('/dokumen', [DocumentController::class, 'index'])->name('dokumen.inde
 Route::post('/dokumen', [DocumentController::class, 'store'])->name('dokumen.store');
 Route::put('/dokumen/{document}', [DocumentController::class, 'update'])->name('dokumen.update');
 Route::delete('/dokumen/{document}', [DocumentController::class, 'destroy'])->name('dokumen.destroy');
-Route::post('/dokumen/{document}/restore', [DocumentController::class, 'restore'])->name('dokumen.restore');
 Route::get('/dokumen-export', [DocumentController::class, 'export'])->name('dokumen.export');
 
 Route::get('/distribusi', [DistributionController::class, 'index'])->name('distribusi.index');

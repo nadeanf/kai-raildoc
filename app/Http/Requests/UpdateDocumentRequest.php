@@ -43,7 +43,7 @@ class UpdateDocumentRequest extends ApiFormRequest
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('documents', 'nomor')->ignore($documentId)->whereNull('deleted_at'),
+                Rule::unique('documents', 'nomor')->ignore($documentId),
             ],
             'nama' => ['required', 'string', 'max:255'],
             'lingkup' => ['required', Rule::enum(Lingkup::class)],

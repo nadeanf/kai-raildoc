@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\JenisDistribusi;
 use App\Enums\SaranaDistribusi;
+use App\Enums\StatusDokumen;
 use Illuminate\Validation\Rule;
 
 class StoreDistributionRequest extends ApiFormRequest
@@ -26,7 +27,13 @@ class StoreDistributionRequest extends ApiFormRequest
     {
         return [
             'tanggal' => ['required', 'date'],
-            'document_id' => ['required', 'integer', Rule::exists('documents', 'id')->whereNull('deleted_at')],
+            'document_id' => [
+                'required',
+                'integer',
+                Rule::exists('documents', 'id')
+                    ->whereNull('deleted_at')
+                    ->where('status', StatusDokumen::Aktif->value),
+            ],
             'jenis' => ['required', Rule::enum(JenisDistribusi::class)],
             'pelaksana' => ['required', 'string', 'max:150'],
             'penerima' => ['required', 'string', 'max:255'],

@@ -24,11 +24,11 @@ class DocumentController extends Controller
     {
         DocumentRetensi::syncExpired();
 
-        $trashed = $request->boolean('trashed');
+        $inactive = $request->boolean('trashed');
 
         $query = Document::query()
             ->when(
-                $trashed,
+                $inactive,
                 fn ($builder) => $builder->where('status', StatusDokumen::TidakAktif),
                 fn ($builder) => $builder->where('status', StatusDokumen::Aktif),
             )
@@ -66,7 +66,7 @@ class DocumentController extends Controller
                 'q' => $request->string('q')->toString(),
                 'lingkup' => $request->input('lingkup', 'Semua'),
                 'kategori' => $request->input('kategori', 'Kategori'),
-                'trashed' => $trashed,
+                'trashed' => $inactive,
             ],
             'options' => [
                 'lingkup' => Lingkup::values(),
@@ -95,20 +95,19 @@ class DocumentController extends Controller
 
     public function destroy(Document $document): RedirectResponse
     {
+        if ($document->status === StatusDokumen::TidakAktif) {
+            DocumentRetensi::purge($document);
+
+            return redirect()
+                ->route('dokumen.index', ['trashed' => 1])
+                ->with('success', 'Dokumen dihapus permanen.');
+        }
+
         DocumentRetensi::deactivate($document);
 
-        return redirect()->route('dokumen.index')->with('success', 'Dokumen dipindahkan ke daftar tidak aktif.');
-    }
-
-    public function restore(int $document): RedirectResponse
-    {
-        $record = Document::query()
-            ->where('status', StatusDokumen::TidakAktif)
-            ->findOrFail($document);
-
-        DocumentRetensi::restore($record);
-
-        return redirect()->route('dokumen.index', ['trashed' => 1])->with('success', 'Dokumen berhasil dipulihkan menjadi aktif.');
+        return redirect()
+            ->route('dokumen.index')
+            ->with('success', 'Dokumen dihapus dari daftar (tidak aktif).');
     }
 
     public function export(Request $request, DocumentPdfExporter $exporter): SymfonyResponse
@@ -182,7 +181,7 @@ class DocumentController extends Controller
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('documents', 'nomor')->ignore($ignoreId)->whereNull('deleted_at'),
+                Rule::unique('documents', 'nomor')->ignore($ignoreId),
             ],
             'nama' => ['required', 'string', 'max:255'],
             'lingkup' => ['required', Rule::enum(Lingkup::class)],
@@ -194,6 +193,8 @@ class DocumentController extends Controller
             'status' => ['required', Rule::enum(StatusDokumen::class)],
             'masa_retensi' => ['required', 'string', 'max:50'],
             'tanggal_akhir_retensi' => ['nullable', 'date'],
+        ], [
+            'nomor.unique' => 'Nomor dokumen sudah digunakan.',
         ]);
 
         if (

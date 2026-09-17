@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\JenisDistribusi;
 use App\Enums\SaranaDistribusi;
+use App\Enums\StatusDokumen;
 use App\Models\Distribution;
 use App\Models\Document;
 use App\Support\DistributionPdfExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -45,6 +47,7 @@ class DistributionController extends Controller
         return Inertia::render('Distribusi', [
             'distributions' => $distributions,
             'documents' => Document::query()
+                ->where('status', StatusDokumen::Aktif)
                 ->orderBy('nama')
                 ->get(['id', 'nama', 'nomor'])
                 ->map(fn (Document $document) => [
@@ -133,25 +136,68 @@ class DistributionController extends Controller
             $request->merge(['sarana' => $request->input('sarana_media_distribusi')]);
         }
 
-        if ($request->filled('nama_informasi_dokumen') && ! $request->filled('document_id')) {
+        if (! $request->filled('document_id') && $request->filled('nama_informasi_dokumen')) {
+            $nama = trim($request->string('nama_informasi_dokumen')->toString());
+
             $document = Document::query()
-                ->where('nama', $request->string('nama_informasi_dokumen')->toString())
+                ->where('status', StatusDokumen::Aktif)
+                ->whereRaw('LOWER(nama) = ?', [mb_strtolower($nama)])
                 ->first();
 
             if ($document) {
-                $request->merge(['document_id' => $document->id]);
+                $request->merge([
+                    'document_id' => $document->id,
+                    'nama_informasi_dokumen' => $document->nama,
+                ]);
             }
         }
 
-        return $request->validate([
-            'tanggal' => ['required', 'date'],
-            'document_id' => ['required', 'integer', Rule::exists('documents', 'id')->whereNull('deleted_at')],
-            'jenis' => ['required', Rule::enum(JenisDistribusi::class)],
-            'pelaksana' => ['required', 'string', 'max:150'],
-            'penerima' => ['required', 'string', 'max:255'],
-            'sarana' => ['required', Rule::enum(SaranaDistribusi::class)],
-            'keterangan' => ['nullable', 'string', 'max:1000'],
-        ]);
+        try {
+            $data = $request->validate([
+                'tanggal' => ['required', 'date'],
+                'document_id' => [
+                    'required',
+                    'integer',
+                    Rule::exists('documents', 'id')
+                        ->whereNull('deleted_at')
+                        ->where('status', StatusDokumen::Aktif->value),
+                ],
+                'jenis' => ['required', Rule::enum(JenisDistribusi::class)],
+                'pelaksana' => ['required', 'string', 'max:150'],
+                'penerima' => ['required', 'string', 'max:255'],
+                'sarana' => ['required', Rule::enum(SaranaDistribusi::class)],
+                'keterangan' => ['nullable', 'string', 'max:1000'],
+            ], [
+                'document_id.required' => 'Nama dokumen harus sama persis dengan yang ada di Daftar Dokumen (Aktif).',
+                'document_id.exists' => 'Dokumen tidak ditemukan atau tidak aktif di Daftar Dokumen.',
+            ]);
+        } catch (ValidationException $exception) {
+            $errors = $exception->errors();
+            $map = [
+                'document_id' => 'nama_informasi_dokumen',
+                'jenis' => 'jenis_informasi',
+                'pelaksana' => 'pelaksana_distribusi',
+                'penerima' => 'pihak_pengguna_penerima',
+                'sarana' => 'sarana_media_distribusi',
+            ];
+
+            $mapped = [];
+            foreach ($errors as $field => $messages) {
+                $mapped[$map[$field] ?? $field] = $messages;
+            }
+
+            throw ValidationException::withMessages($mapped);
+        }
+
+        return [
+            'tanggal' => $data['tanggal'],
+            'document_id' => $data['document_id'],
+            'jenis' => $data['jenis'],
+            'pelaksana' => $data['pelaksana'],
+            'penerima' => $data['penerima'],
+            'sarana' => $data['sarana'],
+            'keterangan' => $data['keterangan'] ?? null,
+        ];
     }
 
     /**
