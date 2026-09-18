@@ -462,6 +462,10 @@ const closeDetailModal = () => {
                                 Kategori<br>Dokumen
                             </th>
 
+                            <th class="w-[90px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
+                                Jenis<br>Dokumen
+                            </th>
+
                             <th class="w-[112px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
                                 {{ restoreMode ? 'Jenis Dokumen' : 'Lingkup' }}
                             </th>
@@ -509,6 +513,10 @@ const closeDetailModal = () => {
 
                             <td class="border border-[#E0E0E0] text-[13px] px-[8px]">
                                 {{ document.kategori }}
+                            </td>
+
+                            <td class="border border-[#E0E0E0] text-[13px] px-[8px]">
+                                {{ document.jenis }}
                             </td>
 
                             <td class="border border-[#E0E0E0] text-[13px] px-[8px]">
