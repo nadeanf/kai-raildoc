@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDistribusiDokumen from './FormTambahDistribusiDokumen.vue'
 import DetailDistribusiDokumen from './DetailDistribusiDokumen.vue'
+import ImportExcelDistribusiDokumen from './ImportExcelDistribusiDokumen.vue'
 
 const props = defineProps({
     distributions: { type: Array, default: () => [] },
@@ -94,6 +95,10 @@ const openDetail = (distribution) => {
 const closeDetailModal = () => {
     showDetailModal.value = false
 }
+
+const showImportModal = ref(false)
+const openImportModal = () => { showImportModal.value = true }
+const closeImportModal = () => { showImportModal.value = false }
 
 </script>
 
@@ -335,6 +340,30 @@ const closeDetailModal = () => {
                         Tambah
                     </button>
 
+                    <!-- Import Excel -->
+                    <button
+                        type="button"
+                        @click="openImportModal"
+                        class="h-[40px] w-[130px] rounded-[9px] bg-[#22C55E] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px]"
+                    >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M6 3H14L19 8V21H6C4.89543 21 4 20.1046 4 19V5C4 3.89543 4.89543 3 6 3Z"
+                                stroke="white"
+                                stroke-width="1.7"
+                                stroke-linejoin="round"
+                            />
+                            <path d="M14 3V8H19" stroke="white" stroke-width="1.7" stroke-linejoin="round" />
+                            <path
+                                d="M9 14L11 16L15 12"
+                                stroke="white"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                        Import Excel
+                    </button>
 
                     <!-- Ekspor PDF -->
                     <button
@@ -503,6 +532,12 @@ const closeDetailModal = () => {
             :show="showDetailModal"
             :distribution="viewingDistribution"
             @close="closeDetailModal"
+        />
+
+        <ImportExcelDistribusiDokumen
+            :show="showImportModal"
+            @close="closeImportModal"
+            @imported="closeImportModal"
         />
 
     </MainLayout>

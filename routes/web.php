@@ -20,3 +20,5 @@ Route::post('/distribusi', [DistributionController::class, 'store'])->name('dist
 Route::put('/distribusi/{distribution}', [DistributionController::class, 'update'])->name('distribusi.update');
 Route::delete('/distribusi/{distribution}', [DistributionController::class, 'destroy'])->name('distribusi.destroy');
 Route::get('/distribusi-export', [DistributionController::class, 'export'])->name('distribusi.export');
+Route::get('/distribusi-template', [DistributionController::class, 'template'])->name('distribusi.template');
+Route::post('/distribusi-import', [DistributionController::class, 'import'])->name('distribusi.import');

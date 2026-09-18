@@ -6,6 +6,8 @@ use App\Enums\JenisDistribusi;
 use App\Enums\SaranaDistribusi;
 use App\Enums\StatusDokumen;
 use App\Models\Distribution;
+use App\Exports\DistributionImportTemplateExport;
+use App\Imports\DistributionsImport;
 use App\Models\Document;
 use App\Support\DistributionPdfExporter;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +16,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class DistributionController extends Controller
@@ -113,6 +117,47 @@ class DistributionController extends Controller
             ->get();
 
         return $exporter->download($distributions);
+    }
+
+    public function template(): BinaryFileResponse
+    {
+        return Excel::download(
+            new DistributionImportTemplateExport,
+            'template-import-distribusi.xlsx'
+        );
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+        ], [
+            'file.required' => 'Pilih file Excel terlebih dahulu.',
+            'file.mimes' => 'File harus berformat Excel (.xlsx, .xls) atau CSV.',
+        ]);
+
+        $import = new DistributionsImport;
+
+        Excel::import($import, $request->file('file'));
+
+        $failures = $import->failureMessages();
+        $imported = $import->imported;
+
+        if ($imported === 0 && $failures !== []) {
+            return redirect()
+                ->route('distribusi.index')
+                ->withErrors(['file' => $failures]);
+        }
+
+        $message = $imported.' distribusi berhasil diimpor.';
+
+        if ($failures !== []) {
+            $message .= ' Sebagian baris gagal: '.implode(' | ', array_slice($failures, 0, 5));
+        }
+
+        return redirect()
+            ->route('distribusi.index')
+            ->with('success', $message);
     }
 
     /**
