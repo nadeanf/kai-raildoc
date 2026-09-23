@@ -410,6 +410,10 @@ const closeImportModal = () => { showImportModal.value = false }
                                 Nama<br>Dokumen
                             </th>
 
+                            <th class="w-[100px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
+                                Kategori
+                            </th>
+
                             <th class="w-[108px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
                                 Jenis<br>Distribusi
                             </th>
@@ -452,6 +456,10 @@ const closeImportModal = () => { showImportModal.value = false }
 
                             <td class="border border-[#E0E0E0] text-[13px] px-[8px]">
                                 {{ distribution.nama }}
+                            </td>
+
+                            <td class="border border-[#E0E0E0] text-[13px] px-[8px]">
+                                {{ distribution.kategori }}
                             </td>
 
                             <td class="border border-[#E0E0E0] text-[13px] px-[8px]">
