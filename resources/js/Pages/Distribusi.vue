@@ -5,6 +5,7 @@ import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDistribusiDokumen from './FormTambahDistribusiDokumen.vue'
 import DetailDistribusiDokumen from './DetailDistribusiDokumen.vue'
 import ImportExcelDistribusiDokumen from './ImportExcelDistribusiDokumen.vue'
+import PreviewExportDistribusi from './PreviewExportDistDoc.vue'
 
 const props = defineProps({
     distributions: { type: Array, default: () => [] },
@@ -99,6 +100,10 @@ const closeDetailModal = () => {
 const showImportModal = ref(false)
 const openImportModal = () => { showImportModal.value = true }
 const closeImportModal = () => { showImportModal.value = false }
+
+const showExportModal = ref(false)
+const openExportModal = () => { showExportModal.value = true }
+const closeExportModal = () => { showExportModal.value = false }
 
 </script>
 
@@ -368,7 +373,7 @@ const closeImportModal = () => { showImportModal.value = false }
                     <!-- Ekspor PDF -->
                     <button
                         type="button"
-                        @click="exportPdf"
+                        @click="openExportModal"
                         class="h-[40px] w-[122px] rounded-[9px] bg-[#FF9A68] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px]"
                     >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -546,6 +551,12 @@ const closeImportModal = () => { showImportModal.value = false }
             :show="showImportModal"
             @close="closeImportModal"
             @imported="closeImportModal"
+        />
+
+        <PreviewExportDistribusi
+            :show="showExportModal"
+            :distributions="distributions"
+            @close="closeExportModal"
         />
 
     </MainLayout>
