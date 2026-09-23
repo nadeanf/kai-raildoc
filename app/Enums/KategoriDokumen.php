@@ -15,9 +15,9 @@ enum KategoriDokumen: string
     public function color(): string
     {
         return match ($this) {
-            self::Umum => '#16a34a',
-            self::Terbatas => '#ca8a04',
-            self::Rahasia => '#dc2626',
+            self::Umum => '#228B22',
+            self::Terbatas => '#E6B800',
+            self::Rahasia => '#DC143C',
         };
     }
 }

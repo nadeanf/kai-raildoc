@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\JenisDistribusi;
+use App\Enums\KategoriDokumen;
 use App\Enums\SaranaDistribusi;
 use App\Enums\StatusDokumen;
 use App\Models\Distribution;
@@ -105,6 +106,13 @@ class DistributionController extends Controller
         $distributions = Distribution::query()
             ->with('document')
             ->when(
+                $request->filled('kategori') && ! in_array($request->string('kategori')->toString(), ['Kategori', 'Semua'], true),
+                fn ($builder) => $builder->whereHas(
+                    'document',
+                    fn ($document) => $document->where('kategori', $request->string('kategori')->toString())
+                )
+            )
+            ->when(
                 $request->filled('jenis') && ! in_array($request->string('jenis')->toString(), ['Jenis Distribusi', 'Semua'], true),
                 fn ($builder) => $builder->where('jenis', $request->string('jenis'))
             )
@@ -116,7 +124,12 @@ class DistributionController extends Controller
             ->orderBy('id')
             ->get();
 
-        return $exporter->download($distributions);
+        $kategori = $request->input('kategori');
+        if (in_array($kategori, ['Kategori', 'Semua', null], true)) {
+            $kategori = KategoriDokumen::Umum->value;
+        }
+
+        return $exporter->download($distributions, $kategori);
     }
 
     public function template(): BinaryFileResponse
@@ -260,6 +273,7 @@ class DistributionController extends Controller
             'nama' => $item->document?->nama,
             'nama_dokumen' => $item->document?->nama,
             'nama_informasi_dokumen' => $item->document?->nama,
+            'kategori' => $item->document?->kategori?->value,
             'jenis' => $item->jenis->value,
             'jenis_informasi' => $item->jenis->value,
             'pelaksana' => $item->pelaksana,

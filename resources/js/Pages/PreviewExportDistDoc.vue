@@ -65,7 +65,7 @@ const exportPdf = () => {
                         'h-[30px] rounded-full px-[16px] text-[12px] font-medium border transition',
                         selectedKategori === option
                             ? 'bg-[#464995] border-[#464995] text-white'
-                            : 'bg-white border-[#DCDCDC] text-[#555A63] hover:bg-[#F5F5FA]'
+                            : 'bg-white border-[#DCDCDC] text-[#555A63] hover:bg-[#F5F5FA]',
                     ]"
                 >
                     {{ option }}

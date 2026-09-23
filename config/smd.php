@@ -13,6 +13,10 @@ return [
             'Terbatas' => 'FR.SM/TI/004.002/10-2020',
             'Rahasia' => 'FR.SM/TI/004.003/10-2020',
         ],
-        'distribusi' => 'FR.SM/TI/004.001/10-2020',
+        'distribusi' => [
+            'Umum' => 'FR.SM/TI/004.001/10-2020',
+            'Terbatas' => 'FR.SM/TI/004.002/10-2020',
+            'Rahasia' => 'FR.SM/TI/004.003/10-2020',
+        ],
     ],
 ];
