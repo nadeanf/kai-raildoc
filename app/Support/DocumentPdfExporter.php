@@ -22,7 +22,7 @@ class DocumentPdfExporter
             'unit' => config('smd.unit'),
             'formTanggal' => config('smd.form.tanggal'),
             'formVersi' => config('smd.form.versi'),
-            'noRef' => DocumentReference::generate(),
+            'noRef' => DocumentReference::generate(customSequence: max(1, $documents->count())),
             'tanggalCetak' => now()->translatedFormat('d F Y'),
             'businessArea' => DocumentReference::businessArea(),
         ])->setPaper('a4', 'landscape');

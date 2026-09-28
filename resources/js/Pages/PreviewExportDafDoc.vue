@@ -40,8 +40,16 @@ const monthNames = [
 const now = new Date()
 const tanggalCetak = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`
 
-// No. Ref dari server (DocumentReference::generate()), sama persis dengan PDF
-const referenceNumber = computed(() => props.noRef || '-')
+const romanMonths = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
+
+// No. Ref: format nomor urut berdasarkan jumlah dokumen / bulan romawi / tahun
+const referenceNumber = computed(() => {
+    if (props.noRef) return props.noRef
+    const count = filteredDocuments.value.length
+    const seq = count > 0 ? count : 1
+    const roman = romanMonths[now.getMonth() + 1] || 'I'
+    return `${seq}/${roman}/${now.getFullYear()}`
+})
 
 const nomorFormulir = computed(() => {
     const map = {
