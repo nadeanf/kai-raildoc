@@ -4,7 +4,7 @@ return [
     'company' => 'PT KERETA API INDONESIA (PERSERO)',
     'unit' => 'SISTEM INFORMASI',
     'app_name' => 'Sistem Manajemen Dokumen',
-    'business_area' => 'B060',
+    'business_area' => 'B060 - Yogyakarta',
 
     'form' => [
         'tanggal' => '12 Oktober 2020',

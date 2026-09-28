@@ -15,9 +15,9 @@ const isEdit = ref(false)
 const editingSetting = ref(null)
 
 const form = useForm({
-    kategori: 'Umum',
+    kategori: '',
     klasifikasi: '',
-    tahun: 5,
+    tahun: '',
     keterangan: '',
 })
 
@@ -25,8 +25,10 @@ const openTambah = () => {
     isEdit.value = false
     editingSetting.value = null
     form.reset()
-    form.kategori = 'Umum'
-    form.tahun = 5
+    form.kategori = ''
+    form.klasifikasi = ''
+    form.tahun = ''
+    form.keterangan = ''
     form.clearErrors()
     showModal.value = true
 }
@@ -173,17 +175,17 @@ const destroySetting = (setting) => {
                                     </button>
 
                                     <!-- Hapus (khusus aturan klasifikasi) -->
-                                    <button
-                                        v-if="!item.is_default"
-                                        type="button"
-                                        title="Hapus"
-                                        @click="destroySetting(item)"
-                                        class="w-[30px] h-[30px] rounded-[7px] bg-[#FEECEC] flex items-center justify-center text-[#C53030] hover:bg-[#fed7d7] transition"
-                                    >
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                                            <path d="M5 7H19M9 7V5H15V7M7 7L8 20H16L17 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                        </svg>
-                                    </button>
+                                    <!-- Hapus -->
+<button
+    type="button"
+    title="Hapus"
+    @click="destroySetting(item)"
+    class="w-[30px] h-[30px] rounded-[7px] bg-[#FEECEC] flex items-center justify-center text-[#C53030] hover:bg-[#fed7d7] transition"
+>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+        <path d="M5 7H19M9 7V5H15V7M7 7L8 20H16L17 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+</button>
                                 </div>
                             </td>
                         </tr>
@@ -210,6 +212,7 @@ const destroySetting = (setting) => {
                             v-model="form.kategori"
                             class="mt-[6px] h-[40px] w-full rounded-[8px] border border-[#DCDCDC] bg-[#F8F9FA] px-[12px] text-[13px] outline-none focus:border-[#464995]"
                         >
+                            <option value="" disabled>-- Pilih Kategori Dokumen --</option>
                             <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
                         </select>
                         <p v-if="form.errors.kategori" class="mt-[4px] text-[11px] text-red-500">{{ form.errors.kategori }}</p>
@@ -240,6 +243,7 @@ const destroySetting = (setting) => {
                                 type="number"
                                 min="1"
                                 max="100"
+                                placeholder="cth. 5"
                                 required
                                 class="h-[40px] w-full bg-transparent text-[13px] font-bold text-[#1F2130] outline-none"
                             />

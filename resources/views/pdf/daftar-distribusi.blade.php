@@ -38,34 +38,11 @@
                     <td>{{ $item->penerima }}</td>
                     <td class="center">{{ $item->sarana->value }}</td>
                     <td>{{ $item->keterangan }}</td>
-                </tr>
             @empty
-                @for ($i = 0; $i < 12; $i++)
-                    <tr>
-                        <td style="height: 16px;">&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                    </tr>
-                @endfor
+                <tr>
+                    <td colspan="7" class="center" style="padding: 12px;">Tidak ada distribusi</td>
+                </tr>
             @endforelse
-
-            @if ($distributions->isNotEmpty() && $distributions->count() < 12)
-                @for ($i = $distributions->count(); $i < 12; $i++)
-                    <tr>
-                        <td style="height: 16px;">&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                    </tr>
-                @endfor
-            @endif
         </tbody>
     </table>
 </body>

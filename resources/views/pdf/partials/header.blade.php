@@ -57,6 +57,6 @@
     </tr>
     <tr>
         <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">Business Area</td>
-        <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">: {{ $businessArea ?? config('smd.business_area', 'B060') }}</td>
+        <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">: {{ $businessArea ?? config('smd.business_area', 'B060 - Yogyakarta') }}</td>
     </tr>
 </table>

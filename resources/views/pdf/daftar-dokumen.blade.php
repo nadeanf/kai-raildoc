@@ -44,15 +44,10 @@
                     <td class="center">{{ $document->tanggal_rilis?->translatedFormat('d F Y') }}</td>
                     <td class="center">{{ $document->status->value }}</td>
                     <td class="center">{{ $document->masa_retensi }}</td>
-                </tr>
             @empty
-                @for ($i = 0; $i < 8; $i++)
-                    <tr>
-                        @for ($j = 0; $j < 10; $j++)
-                            <td style="height: 20px;">&nbsp;</td>
-                        @endfor
-                    </tr>
-                @endfor
+                <tr>
+                    <td colspan="10" class="center" style="padding: 12px;">Tidak ada dokumen</td>
+                </tr>
             @endforelse
         </tbody>
     </table>

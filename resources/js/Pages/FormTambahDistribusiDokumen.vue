@@ -99,7 +99,7 @@ const closeDropdowns = () => {
 watch(() => props.show, (val) => {
     if (val) {
         closeDropdowns()
-        if (props.distribution) {
+        if (props.distribution && (props.distribution.id || props.distribution.id_distribusi)) {
             isEdit.value = true
             form.tanggal = props.distribution.tanggal_raw ?? props.distribution.tanggal
             form.document_id = props.distribution.document_id
@@ -120,6 +120,19 @@ watch(() => props.show, (val) => {
                     if (!form.kategori) form.kategori = match.kategori
                 }
             }
+        } else if (props.distribution) {
+            isEdit.value = false
+            form.reset()
+            form.tanggal = props.distribution.tanggal || new Date().toISOString().split('T')[0]
+            form.document_id = props.distribution.document_id || ''
+            form.nomor_dokumen = props.distribution.nomor_dokumen ?? props.distribution.nomor ?? ''
+            form.nama_informasi_dokumen = props.distribution.nama_informasi_dokumen ?? props.distribution.nama_dokumen ?? props.distribution.nama ?? ''
+            form.kategori = props.distribution.kategori ?? ''
+            form.jenis_informasi = props.distribution.jenis_informasi ?? props.distribution.jenis ?? ''
+            form.pelaksana_distribusi = props.distribution.pelaksana_distribusi ?? props.distribution.pelaksana ?? ''
+            form.pihak_pengguna_penerima = props.distribution.pihak_pengguna_penerima ?? props.distribution.penerima ?? ''
+            form.sarana_media_distribusi = props.distribution.sarana_media_distribusi ?? props.distribution.sarana ?? ''
+            form.keterangan = props.distribution.keterangan ?? ''
         } else {
             isEdit.value = false
             form.reset()

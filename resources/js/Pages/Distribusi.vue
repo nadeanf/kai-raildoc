@@ -111,6 +111,12 @@ const openEdit = (distribution) => {
 
 const closeModal = () => {
     showModal.value = false
+    editingDistribution.value = null
+    if (typeof window !== 'undefined' && window.location.search.includes('document_id')) {
+        const url = new URL(window.location.href)
+        url.searchParams.delete('document_id')
+        window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''))
+    }
 }
 
 const exportPdf = () => {

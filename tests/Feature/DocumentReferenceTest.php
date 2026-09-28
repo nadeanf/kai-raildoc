@@ -27,59 +27,20 @@ class DocumentReferenceTest extends TestCase
 
     public function test_business_area_returns_b060(): void
     {
-        $this->assertSame('B060', DocumentReference::businessArea());
+        $this->assertSame('B060 - Yogyakarta', DocumentReference::businessArea());
     }
 
     public function test_monthly_sequence_and_reference_generation(): void
     {
         Carbon::setTestNow('2026-09-26 12:00:00');
+        $this->assertSame(26, DocumentReference::getMonthlySequence());
+        $this->assertSame('26/IX/2026', DocumentReference::generate());
 
-        // Without documents, sequence defaults to 1
-        $ref = DocumentReference::generate();
-        $this->assertSame('1/IX/2026', $ref);
+        Carbon::setTestNow('2026-09-30 23:59:59');
+        $this->assertSame(30, DocumentReference::getMonthlySequence());
+        $this->assertSame('30/IX/2026', DocumentReference::generate());
 
-        // Create 3 documents in September 2026
-        Document::query()->create([
-            'nomor' => 'DOC/001/09/2026',
-            'nama' => 'Dokumen 1',
-            'lingkup' => 'Internal',
-            'kategori' => 'Umum',
-            'jenis' => 'Hardcopy',
-            'klasifikasi' => 'Umum',
-            'tanggal_rilis' => '2026-09-05',
-            'status' => 'Aktif',
-            'masa_retensi' => '5 Tahun',
-        ]);
-
-        Document::query()->create([
-            'nomor' => 'DOC/002/09/2026',
-            'nama' => 'Dokumen 2',
-            'lingkup' => 'Internal',
-            'kategori' => 'Umum',
-            'jenis' => 'Hardcopy',
-            'klasifikasi' => 'Umum',
-            'tanggal_rilis' => '2026-09-10',
-            'status' => 'Aktif',
-            'masa_retensi' => '5 Tahun',
-        ]);
-
-        Document::query()->create([
-            'nomor' => 'DOC/003/09/2026',
-            'nama' => 'Dokumen 3',
-            'lingkup' => 'Internal',
-            'kategori' => 'Umum',
-            'jenis' => 'Hardcopy',
-            'klasifikasi' => 'Umum',
-            'tanggal_rilis' => '2026-09-20',
-            'status' => 'Aktif',
-            'masa_retensi' => '5 Tahun',
-        ]);
-
-        // Sequence should be 3 in September
-        $this->assertSame(3, DocumentReference::getMonthlySequence());
-        $this->assertSame('3/IX/2026', DocumentReference::generate());
-
-        // In October (new month), sequence resets
+        // In October (new month, day 1), sequence resets to 1
         Carbon::setTestNow('2026-10-01 08:00:00');
         $this->assertSame(1, DocumentReference::getMonthlySequence());
         $this->assertSame('1/X/2026', DocumentReference::generate());
