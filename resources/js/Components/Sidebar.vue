@@ -275,6 +275,75 @@ const isActive = (path) => {
                 </div>
             </Link>
 
+
+            <!-- ================= PENGATURAN ================= -->
+            <Link
+                href="/pengaturan"
+                :class="[
+                    'group flex h-[70px] items-center gap-[13px] rounded-[9px] px-[14px] transition',
+                    isActive('/pengaturan')
+                        ? 'bg-[#464995] text-white'
+                        : 'text-[#555A63] hover:bg-[#F5F5FA]'
+                ]"
+            >
+                <!-- Icon -->
+                <div
+                    :class="[
+                        'w-[42px] h-[42px] rounded-[10px] flex items-center justify-center shrink-0 transition',
+                        isActive('/pengaturan')
+                            ? 'bg-[#6470C1]'
+                            : 'bg-transparent'
+                    ]"
+                >
+                    <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="3"
+                            :stroke="isActive('/pengaturan') ? 'white' : '#777777'"
+                            stroke-width="1.7"
+                        />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                            :stroke="isActive('/pengaturan') ? 'white' : '#777777'"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </div>
+
+                <div class="min-w-0">
+                    <p
+                        :class="[
+                            'text-[16px] leading-[20px]',
+                            isActive('/pengaturan')
+                                ? 'font-bold'
+                                : 'font-semibold'
+                        ]"
+                    >
+                        Pengaturan
+                    </p>
+
+                    <p
+                        :class="[
+                            'text-[13px] leading-[15px]',
+                            isActive('/pengaturan')
+                                ? 'text-[#E5E5FF]'
+                                : 'text-[#9A9A9A]'
+                        ]"
+                    >
+                        Masa Retensi
+                    </p>
+                </div>
+            </Link>
+
         </nav>
     </aside>
 </template>

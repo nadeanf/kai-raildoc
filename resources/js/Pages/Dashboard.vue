@@ -14,13 +14,13 @@ const props = defineProps({
 })
 
 const stats = computed(() => [
-    { value: props.stats.documents?.total ?? 0, label: 'Total Dokumen', type: 'document' },
-    { value: props.stats.documents?.internal ?? 0, label: 'Dokumen Internal', type: 'internal' },
-    { value: props.stats.documents?.eksternal ?? 0, label: 'Dokumen Eksternal', type: 'external' },
-    { value: props.stats.distributions?.total ?? 0, label: 'Total Distribusi', type: 'distribution' },
-    { value: props.stats.distributions?.email ?? 0, label: 'Via Email', type: 'email' },
-    { value: props.stats.distributions?.kurir ?? 0, label: 'Via Kurir', type: 'courier' },
-    { value: props.stats.distributions?.penyerahanLangsung ?? 0, label: 'Via Penyerahan Langsung', type: 'direct' },
+    { value: props.stats.documents?.total ?? 0, label: 'Total Dokumen', type: 'document', href: '/dokumen' },
+    { value: props.stats.documents?.internal ?? 0, label: 'Dokumen Internal', type: 'internal', href: '/dokumen?lingkup=Internal' },
+    { value: props.stats.documents?.eksternal ?? 0, label: 'Dokumen Eksternal', type: 'external', href: '/dokumen?lingkup=Eksternal' },
+    { value: props.stats.distributions?.total ?? 0, label: 'Total Distribusi', type: 'distribution', href: '/distribusi' },
+    { value: props.stats.distributions?.email ?? 0, label: 'Via Email', type: 'email', href: '/distribusi?sarana=Email' },
+    { value: props.stats.distributions?.kurir ?? 0, label: 'Via Kurir', type: 'courier', href: '/distribusi?sarana=Kurir' },
+    { value: props.stats.distributions?.penyerahanLangsung ?? 0, label: 'Via Penyerahan Langsung', type: 'direct', href: '/distribusi?sarana=Penyerahan+Langsung' },
 ])
 </script>
 
@@ -88,10 +88,11 @@ const stats = computed(() => [
             <!-- Baris 1 -->
             <div class="grid grid-cols-3 gap-[28px]">
 
-                <div
+                <Link
                     v-for="stat in stats.slice(0, 3)"
                     :key="stat.label"
-                    class="h-[110px] rounded-[14px] border border-[#DEDEDE] bg-white flex items-center px-[30px]"
+                    :href="stat.href"
+                    class="h-[110px] rounded-[14px] border border-[#DEDEDE] bg-white flex items-center px-[30px] hover:border-[#464995] hover:shadow-sm hover:-translate-y-0.5 transition cursor-pointer"
                 >
                     <div class="w-[46px] h-[46px] rounded-[9px] bg-[#DCE2F4] flex items-center justify-center shrink-0">
 
@@ -138,7 +139,7 @@ const stats = computed(() => [
                             {{ stat.label }}
                         </p>
                     </div>
-                </div>
+                </Link>
 
             </div>
 
@@ -146,10 +147,11 @@ const stats = computed(() => [
             <!-- Baris 2 -->
             <div class="grid grid-cols-4 gap-[19px] mt-[16px]">
 
-                <div
+                <Link
                     v-for="stat in stats.slice(3)"
                     :key="stat.label"
-                    class="h-[112px] rounded-[14px] border border-[#DEDEDE] bg-white flex items-center px-[30px]"
+                    :href="stat.href"
+                    class="h-[112px] rounded-[14px] border border-[#DEDEDE] bg-white flex items-center px-[30px] hover:border-[#464995] hover:shadow-sm hover:-translate-y-0.5 transition cursor-pointer"
                 >
 
                     <div class="w-[46px] h-[46px] rounded-[9px] bg-[#DCE2F4] flex items-center justify-center shrink-0">
@@ -208,7 +210,7 @@ const stats = computed(() => [
                         </p>
                     </div>
 
-                </div>
+                </Link>
 
             </div>
 

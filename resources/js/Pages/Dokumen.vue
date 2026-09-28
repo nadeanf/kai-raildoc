@@ -12,6 +12,8 @@ const props = defineProps({
     documents: { type: Array, default: () => [] },
     stats: { type: Object, default: () => ({ total: 0, internal: 0, eksternal: 0 }) },
     filters: { type: Object, default: () => ({}) },
+    retention_defaults: { type: Object, default: () => ({}) },
+    retention_rules: { type: Array, default: () => [] },
 })
 
 const showLingkup = ref(false)
@@ -23,6 +25,16 @@ const restoreMode = ref(Boolean(props.filters.trashed))
 
 const documents = ref(props.documents)
 watch(() => props.documents, (value) => { documents.value = value })
+watch(() => props.filters, (newFilters) => {
+    query.value = newFilters?.q || ''
+    selectedLingkup.value = newFilters?.lingkup || 'Semua'
+    selectedKategori.value = newFilters?.kategori || 'Kategori'
+    restoreMode.value = Boolean(newFilters?.trashed)
+}, { deep: true })
+
+const goToDistribusi = (document) => {
+    router.visit(`/distribusi?document_id=${document.id}`)
+}
 
 const lingkupOptions = ['Internal', 'Eksternal']
 const kategoriOptions = ['Umum', 'Terbatas', 'Rahasia']
@@ -491,7 +503,7 @@ const closeDetailModal = () => {
                                 Masa<br>Retensi
                             </th>
 
-                            <th class="w-[110px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A]">
+                            <th class="w-[136px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A]">
                                 Aksi
                             </th>
                         </tr>
@@ -571,6 +583,19 @@ const closeDetailModal = () => {
                                             </svg>
                                         </button>
 
+                                        <!-- Distribusi -->
+                                        <button
+                                            type="button"
+                                            title="Distribusi Dokumen"
+                                            @click="goToDistribusi(document)"
+                                            class="text-[#FF9A68] hover:text-[#e8834f] transition"
+                                        >
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                                                <path d="M4 7L12 13L20 7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                                                <rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.8" />
+                                            </svg>
+                                        </button>
+
                                         <!-- Hapus -->
                                         <button type="button" title="Hapus" @click="destroyDocument(document)">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -634,6 +659,8 @@ const closeDetailModal = () => {
         <FormTambahDaftarDokumen
             :show="showModal"
             :document="editingDocument"
+            :retention-defaults="retention_defaults"
+            :retention-rules="retention_rules"
             @close="closeModal"
             @saved="closeModal"
         />

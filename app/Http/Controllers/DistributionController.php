@@ -6,9 +6,9 @@ use App\Enums\JenisDistribusi;
 use App\Enums\KategoriDokumen;
 use App\Enums\SaranaDistribusi;
 use App\Enums\StatusDokumen;
-use App\Models\Distribution;
 use App\Exports\DistributionImportTemplateExport;
 use App\Imports\DistributionsImport;
+use App\Models\Distribution;
 use App\Models\Document;
 use App\Support\DistributionPdfExporter;
 use Illuminate\Http\RedirectResponse;
@@ -54,11 +54,12 @@ class DistributionController extends Controller
             'documents' => Document::query()
                 ->where('status', StatusDokumen::Aktif)
                 ->orderBy('nama')
-                ->get(['id', 'nama', 'nomor'])
+                ->get(['id', 'nama', 'nomor', 'kategori'])
                 ->map(fn (Document $document) => [
                     'id' => $document->id,
                     'nama' => $document->nama,
                     'nomor' => $document->nomor,
+                    'kategori' => $document->kategori?->value ?? $document->kategori,
                 ]),
             'stats' => [
                 'total' => Distribution::query()->count(),
@@ -194,19 +195,35 @@ class DistributionController extends Controller
             $request->merge(['sarana' => $request->input('sarana_media_distribusi')]);
         }
 
-        if (! $request->filled('document_id') && $request->filled('nama_informasi_dokumen')) {
-            $nama = trim($request->string('nama_informasi_dokumen')->toString());
+        if (! $request->filled('document_id')) {
+            if ($request->filled('nomor_dokumen')) {
+                $nomor = trim($request->string('nomor_dokumen')->toString());
 
-            $document = Document::query()
-                ->where('status', StatusDokumen::Aktif)
-                ->whereRaw('LOWER(nama) = ?', [mb_strtolower($nama)])
-                ->first();
+                $document = Document::query()
+                    ->where('status', StatusDokumen::Aktif)
+                    ->where('nomor', $nomor)
+                    ->first();
 
-            if ($document) {
-                $request->merge([
-                    'document_id' => $document->id,
-                    'nama_informasi_dokumen' => $document->nama,
-                ]);
+                if ($document) {
+                    $request->merge([
+                        'document_id' => $document->id,
+                        'nama_informasi_dokumen' => $document->nama,
+                    ]);
+                }
+            } elseif ($request->filled('nama_informasi_dokumen')) {
+                $nama = trim($request->string('nama_informasi_dokumen')->toString());
+
+                $document = Document::query()
+                    ->where('status', StatusDokumen::Aktif)
+                    ->whereRaw('LOWER(nama) = ?', [mb_strtolower($nama)])
+                    ->first();
+
+                if ($document) {
+                    $request->merge([
+                        'document_id' => $document->id,
+                        'nama_informasi_dokumen' => $document->nama,
+                    ]);
+                }
             }
         }
 
@@ -270,6 +287,8 @@ class DistributionController extends Controller
             'tanggal_raw' => $item->tanggal?->toDateString(),
             'tanggal_label' => $item->tanggal?->format('d/m/Y'),
             'document_id' => $item->document_id,
+            'nomor_dokumen' => $item->document?->nomor,
+            'nomor' => $item->document?->nomor,
             'nama' => $item->document?->nama,
             'nama_dokumen' => $item->document?->nama,
             'nama_informasi_dokumen' => $item->document?->nama,

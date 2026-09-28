@@ -22,6 +22,9 @@ class DocumentPdfExporter
             'unit' => config('smd.unit'),
             'formTanggal' => config('smd.form.tanggal'),
             'formVersi' => config('smd.form.versi'),
+            'noRef' => DocumentReference::generate(),
+            'tanggalCetak' => now()->translatedFormat('d F Y'),
+            'businessArea' => DocumentReference::businessArea(),
         ])->setPaper('a4', 'landscape');
 
         $suffix = strtolower($badge->value);

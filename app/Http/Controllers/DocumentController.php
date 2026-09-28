@@ -9,6 +9,7 @@ use App\Enums\StatusDokumen;
 use App\Exports\DocumentImportTemplateExport;
 use App\Imports\DocumentsImport;
 use App\Models\Document;
+use App\Models\RetentionSetting;
 use App\Support\DocumentPdfExporter;
 use App\Support\DocumentRetensi;
 use App\Support\MasaRetensi;
@@ -78,6 +79,8 @@ class DocumentController extends Controller
                 'jenis' => JenisDokumen::values(),
                 'status' => StatusDokumen::values(),
             ],
+            'retention_defaults' => RetentionSetting::query()->whereNull('klasifikasi')->pluck('tahun', 'kategori')->all(),
+            'retention_rules' => RetentionSetting::query()->get(['kategori', 'klasifikasi', 'tahun']),
         ]);
     }
 
@@ -186,8 +189,20 @@ class DocumentController extends Controller
             $request->merge(['lingkup' => $request->input('ruang_lingkup')]);
         }
 
+        if (! $request->filled('masa_retensi') && $request->filled('kategori')) {
+            $years = RetentionSetting::getYearsFor(
+                $request->string('kategori')->toString(),
+                $request->input('klasifikasi')
+            );
+            $request->merge(['masa_retensi' => $years.' Tahun']);
+        }
+
         if ($request->filled('masa_retensi')) {
             $rawMasa = $request->string('masa_retensi')->toString();
+
+            if (is_numeric($rawMasa)) {
+                $rawMasa = ((int) $rawMasa).' Tahun';
+            }
 
             if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawMasa) === 1) {
                 $tanggalRilis = $request->input('tanggal_rilis');

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDistribusiDokumen from './FormTambahDistribusiDokumen.vue'
@@ -23,7 +23,15 @@ const selectedSarana = ref(props.filters.sarana || 'Sarana')
 const distributions = ref(props.distributions)
 const documents = ref(props.documents)
 watch(() => props.distributions, (value) => { distributions.value = value })
-watch(() => props.documents, (value) => { documents.value = value })
+watch(() => props.documents, (value) => {
+    documents.value = value
+    checkDocumentParam()
+})
+watch(() => props.filters, (newFilters) => {
+    query.value = newFilters?.q || ''
+    selectedJenis.value = newFilters?.jenis || 'Jenis Distribusi'
+    selectedSarana.value = newFilters?.sarana || 'Sarana'
+}, { deep: true })
 
 const jenisOptions = ['Hardcopy', 'Softcopy']
 const saranaOptions = ['Email', 'Kurir', 'Penyerahan Langsung']
@@ -63,6 +71,33 @@ const resetFilters = () => {
 
 const showModal = ref(false)
 const editingDistribution = ref(null)
+
+const checkDocumentParam = () => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const docId = params.get('document_id')
+    if (docId && props.documents && props.documents.length > 0) {
+        const found = props.documents.find(d => String(d.id) === String(docId))
+        if (found) {
+            editingDistribution.value = {
+                document_id: found.id,
+                nomor_dokumen: found.nomor,
+                nama_informasi_dokumen: found.nama,
+                kategori: found.kategori,
+                jenis: '',
+                sarana: '',
+                pelaksana: '',
+                penerima: '',
+                keterangan: '',
+            }
+            showModal.value = true
+        }
+    }
+}
+
+onMounted(() => {
+    checkDocumentParam()
+})
 
 const openTambah = () => {
     editingDistribution.value = null

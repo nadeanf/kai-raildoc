@@ -49,14 +49,14 @@
 <table width="280" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin: 6px 0 8px;">
     <tr>
         <td width="110" style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">No. Ref</td>
-        <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">: ____ / ____ / ____</td>
+        <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">: {{ $noRef ?? '____ / ____ / ____' }}</td>
     </tr>
     <tr>
         <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">Tanggal</td>
-        <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">:</td>
+        <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">: {{ $tanggalCetak ?? now()->translatedFormat('d F Y') }}</td>
     </tr>
     <tr>
         <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">Business Area</td>
-        <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">:</td>
+        <td style="border: 1px solid #000; padding: 3px 6px; font-size: 10.5px;">: {{ $businessArea ?? config('smd.business_area', 'B060') }}</td>
     </tr>
 </table>

@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             DocumentSeeder::class,
             DistributionSeeder::class,
+            RetentionSettingSeeder::class,
         ]);
     }
 }

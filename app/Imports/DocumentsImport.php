@@ -17,6 +17,7 @@ use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Validators\Failure;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class DocumentsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel, WithHeadingRow, WithValidation
 {
@@ -108,7 +109,7 @@ class DocumentsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel, WithHe
 
         if (is_numeric($value)) {
             return Carbon::instance(
-                \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject((float) $value)
+                Date::excelToDateTimeObject((float) $value)
             )->toDateString();
         }
 
