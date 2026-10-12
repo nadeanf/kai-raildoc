@@ -144,10 +144,10 @@ const formatDate = (dateStr) => {
             <div class="flex-1 overflow-auto bg-[#EBECEF] p-[24px]">
                 <div class="mx-auto w-[930px] bg-white p-[24px] shadow border border-[#D0D3DC] font-sans text-[11px] text-[#111]">
 
-                    <!-- Header Kop Surat (Table Form Header) -->
+                    <!-- Header Kop Surat -->
                     <table class="w-full border-collapse border border-black mb-[8px] text-[11px]">
                         <tbody>
-                            <!-- Baris 1: Logo, Perusahaan, Nomor, Tanggal -->
+                            <!-- Logo, Perusahaan, Nomor, Tanggal -->
                             <tr>
                                 <td rowspan="2" class="w-[15%] border border-black p-2 text-center align-middle bg-white">
                                     <img :src="'/images/kai-logo.png'" alt="KAI" class="max-h-[42px] max-w-[85px] w-auto h-auto mx-auto object-contain" />
@@ -163,7 +163,7 @@ const formatDate = (dateStr) => {
                                 <td class="border border-black px-2 py-1 text-[11px]">Tanggal</td>
                                 <td class="border border-black px-2 py-1 text-[11px]">12 Oktober 2020</td>
                             </tr>
-                            <!-- Baris 2: Badge, Judul, Versi, Halaman -->
+                            <!-- Badge, Judul, Versi, Halaman -->
                             <tr>
                                 <td rowspan="2" class="border border-black p-2 text-center align-middle">
                                     <div class="inline-block border-[2.5px] px-3 py-1 font-bold text-[13px] tracking-wider uppercase" :style="badgeColorStyle">

@@ -151,7 +151,7 @@ const closeExportModal = () => { showExportModal.value = false }
 <template>
     <MainLayout>
 
-        <!-- ================= STATISTIK ================= -->
+        <!--STATISTIK -->
         <section class="grid grid-cols-4 gap-[20px]">
 
             <!-- Total Distribusi -->
@@ -247,7 +247,7 @@ const closeExportModal = () => { showExportModal.value = false }
         </section>
 
 
-        <!-- ================= TABEL DISTRIBUSI ================= -->
+        <!-- TABEL DISTRIBUSI -->
         <section class="mt-[18px] rounded-[14px] border border-[#DEDEDE] bg-white overflow-visible">
 
             <!-- Toolbar -->
@@ -436,7 +436,7 @@ const closeExportModal = () => { showExportModal.value = false }
             </div>
 
 
-            <!-- ================= TABLE (scroll menyamping) ================= -->
+            <!-- TABLE SCROLL GESER -->
             <div class="table-scroll px-[8px] pb-[20px] overflow-x-scroll">
 
                 <table class="min-w-[1300px] w-full border-collapse table-fixed">

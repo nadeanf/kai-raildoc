@@ -18,4 +18,6 @@ createInertiaApp({
             .use(plugin)
             .mount(el)
     },
-})
+
+    progress: false,
+});

@@ -367,7 +367,7 @@ const closeDetailModal = () => {
                 </div>
 
 
-                <!-- Tombol kanan (disembunyikan di tampilan tidak aktif) -->
+                <!-- Tombol kanan -->
                 <div v-if="!restoreMode" class="flex items-center gap-[11px]">
 
                     <!-- Tambah -->
@@ -452,7 +452,7 @@ const closeDetailModal = () => {
             </div>
 
 
-            <!-- Table (scroll menyamping, scrollbar native bergaya + tombol panah) -->
+            <!-- Table scroll menyamping -->
             <div class="table-scroll px-[8px] pb-[20px] overflow-x-scroll">
 
                 <table class="min-w-[1450px] w-full border-collapse table-fixed">
@@ -719,7 +719,6 @@ const closeDetailModal = () => {
     background-color: #9494A2;
 }
 
-/* Cuma tombol panah kiri yang ditampilkan */
 .table-scroll::-webkit-scrollbar-button:horizontal:decrement {
     display: block;
     width: 18px;

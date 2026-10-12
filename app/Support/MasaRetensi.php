@@ -7,9 +7,6 @@ use Illuminate\Support\Carbon;
 
 class MasaRetensi
 {
-    /**
-     * Normalize input into "3 Tahun", "3 Jam", or "3 Menit".
-     */
     public static function normalize(?string $value): ?string
     {
         if ($value === null || trim($value) === '') {
@@ -61,10 +58,6 @@ class MasaRetensi
         return $parsed['amount'];
     }
 
-    /**
-     * Hitung akhir retensi.
-     * Tahun dihitung dari tanggal rilis; Menit/Jam dari waktu simpan (untuk uji coba).
-     */
     public static function endDate(CarbonInterface|string|null $tanggalRilis, ?string $masaRetensi): ?string
     {
         $parsed = self::parse($masaRetensi);

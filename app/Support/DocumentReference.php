@@ -28,10 +28,6 @@ class DocumentReference
         return self::ROMAN_MONTHS[$month] ?? 'I';
     }
 
-    /**
-     * Hitung nomor urut berdasarkan jumlah dokumen pada periode bulan terkait.
-     * Mengembalikan jumlah dokumen (minimal 1 jika belum ada dokumen).
-     */
     public static function getMonthlySequence(CarbonInterface|string|null $date = null): int
     {
         $date = $date ? Carbon::parse($date) : Carbon::now();
@@ -53,10 +49,6 @@ class DocumentReference
         return max(1, $count);
     }
 
-    /**
-     * Format: [nomor urut]/[bulan romawi]/[tahun].
-     * Contoh: 3/IX/2026 atau 13/IX/2026
-     */
     public static function generate(CarbonInterface|string|int|null $date = null, ?int $customSequence = null): string
     {
         if (is_int($date)) {

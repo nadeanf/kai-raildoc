@@ -251,7 +251,7 @@ const submit = () => {
 
                 </div>
 
-                <!-- Nomor Dokumen (Searchable) -->
+                <!-- Nomor Dokumen -->
                 <div>
                     <div class="flex items-center justify-between">
                         <label class="text-[12px] font-semibold text-[#1F2130]">Nomor Dokumen</label>
@@ -302,7 +302,7 @@ const submit = () => {
                     <p v-if="form.errors.nomor_dokumen" class="mt-[4px] text-[10px] text-red-500">{{ form.errors.nomor_dokumen }}</p>
                 </div>
 
-                <!-- Nama Informasi / Dokumen (Searchable) -->
+                <!-- Nama Informasi / Dokumen -->
                 <div>
                     <label class="text-[12px] font-semibold text-[#1F2130]">Nama Informasi / Dokumen</label>
                     <div class="relative mt-[6px]">

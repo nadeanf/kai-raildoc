@@ -8,10 +8,7 @@ use Illuminate\Support\Carbon;
 
 class DocumentRetensi
 {
-    /**
-     * Expired documents become Tidak Aktif and leave the active list.
-     * Soft-deleted legacy rows are aligned to the same status.
-     */
+
     public static function syncExpired(): int
     {
         self::reconcileSoftDeleted();
@@ -23,9 +20,6 @@ class DocumentRetensi
             ->update(['status' => StatusDokumen::TidakAktif]);
     }
 
-    /**
-     * Convert soft-deleted documents into Tidak Aktif.
-     */
     public static function reconcileSoftDeleted(): int
     {
         $count = 0;
@@ -39,9 +33,6 @@ class DocumentRetensi
         return $count;
     }
 
-    /**
-     * Remove document from the active list (status Tidak Aktif).
-     */
     public static function deactivate(Document $document): Document
     {
         if ($document->trashed()) {
@@ -55,9 +46,6 @@ class DocumentRetensi
         return $document->refresh();
     }
 
-    /**
-     * Permanently delete an inactive document (and its distributions).
-     */
     public static function purge(Document $document): void
     {
         if ($document->status !== StatusDokumen::TidakAktif) {
