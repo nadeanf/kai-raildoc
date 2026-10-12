@@ -22,6 +22,8 @@ class DistributionResource extends JsonResource
             'dokumenId' => $this->document_id,
             'namaDokumen' => $this->whenLoaded('document', fn () => $this->document?->nama),
             'nomorDokumen' => $this->whenLoaded('document', fn () => $this->document?->nomor),
+            'fileUrl' => $this->whenLoaded('document', fn () => $this->document?->file_url),
+            'fileName' => $this->whenLoaded('document', fn () => $this->document?->file_name),
             'jenis' => $this->jenis->value,
             'pelaksana' => $this->pelaksana,
             'penerima' => $this->penerima,

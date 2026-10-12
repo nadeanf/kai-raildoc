@@ -8,10 +8,12 @@ use App\Enums\Lingkup;
 use App\Enums\StatusDokumen;
 use Database\Factories\DocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'nomor',
@@ -25,6 +27,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'status',
     'masa_retensi',
     'tanggal_akhir_retensi',
+    'file_path',
+    'file_name',
 ])]
 class Document extends Model
 {
@@ -41,6 +45,15 @@ class Document extends Model
             'tanggal_rilis' => 'date',
             'tanggal_akhir_retensi' => 'datetime',
         ];
+    }
+
+    protected function fileUrl(): Attribute
+    {
+    return Attribute::get(
+        fn () => $this->file_path
+            ? '/storage/'.ltrim($this->file_path, '/')
+            : null
+    );
     }
 
     public function distributions(): HasMany

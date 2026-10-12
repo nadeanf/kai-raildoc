@@ -4,8 +4,8 @@ import { useForm } from '@inertiajs/vue3'
 
 const props = defineProps({
     show: { type: Boolean, default: false },
-    distribution: { type: Object, default: null }, // isi kalau mode edit
-    documents: { type: Array, default: () => [] }, // daftar dokumen buat pencarian
+    distribution: { type: Object, default: null }, 
+    documents: { type: Array, default: () => [] }, 
 })
 
 const emit = defineEmits(['close', 'saved'])

@@ -302,6 +302,10 @@ class DistributionController extends Controller
             'sarana' => $item->sarana->value,
             'sarana_media_distribusi' => $item->sarana->value,
             'keterangan' => $item->keterangan,
+
+            // untuk preview file (diambil dari dokumen induk)
+            'file_url' => $item->document?->file_url,
+            'file_name' => $item->document?->file_name,
         ];
     }
 }

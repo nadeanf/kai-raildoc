@@ -16,6 +16,7 @@ use App\Support\MasaRetensi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -87,6 +88,7 @@ class DocumentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
+        $this->attachFile($request, $data);
         Document::query()->create($data);
 
         return redirect()->route('dokumen.index')->with('success', 'Dokumen baru berhasil ditambahkan.');
@@ -95,6 +97,7 @@ class DocumentController extends Controller
     public function update(Request $request, Document $document): RedirectResponse
     {
         $data = $this->validated($request, $document->id);
+        $this->attachFile($request, $data, $document);
         $document->update($data);
 
         return redirect()->route('dokumen.index')->with('success', 'Dokumen berhasil diperbarui.');
@@ -269,6 +272,32 @@ class DocumentController extends Controller
     }
 
     /**
+     * Simpan file unggahan (kalau ada) dan tambahkan path-nya ke data dokumen.
+     * Aturan validasi file sengaja dipisah dari validated() supaya objek file
+     * tidak ikut masuk ke $data.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function attachFile(Request $request, array &$data, ?Document $document = null): void
+    {
+        if (! $request->hasFile('file')) {
+            return;
+        }
+
+        $request->validate([
+            'file' => ['file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png', 'max:10240'],
+        ]);
+
+        if ($document?->file_path) {
+            Storage::disk('public')->delete($document->file_path);
+        }
+
+        $file = $request->file('file');
+        $data['file_path'] = $file->store('dokumen', 'public');
+        $data['file_name'] = $file->getClientOriginalName();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function transform(Document $document): array
@@ -291,6 +320,8 @@ class DocumentController extends Controller
             'masa_retensi' => $document->masa_retensi,
             'tanggal_akhir_retensi' => $document->tanggal_akhir_retensi?->format('Y-m-d H:i:s'),
             'deleted' => $document->status === StatusDokumen::TidakAktif,
+            'file_name' => $document->file_name,
+            'file_url' => $document->file_path ? '/storage/'.$document->file_path : null,
         ];
     }
 }

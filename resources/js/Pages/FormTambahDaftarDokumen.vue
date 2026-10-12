@@ -4,7 +4,7 @@ import { useForm } from '@inertiajs/vue3'
 
 const props = defineProps({
     show: { type: Boolean, default: false },
-    document: { type: Object, default: null }, // isi kalau mode edit
+    document: { type: Object, default: null }, 
     retentionDefaults: { type: Object, default: () => ({}) },
     retentionRules: { type: Array, default: () => [] },
 })
@@ -24,6 +24,7 @@ const form = useForm({
     status: '',
     versi: '',
     masa_retensi: '',
+    file: null,
 })
 
 const kategoriOptions = ['Umum', 'Terbatas', 'Rahasia']
@@ -34,6 +35,67 @@ const showKategori = ref(false)
 const showJenis = ref(false)
 const showStatus = ref(false)
 
+// ===== Upload file (drag & drop) =====
+const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10 MB
+const ALLOWED_EXT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png']
+
+const fileInput = ref(null)
+const isDragging = ref(false)
+const fileError = ref('')
+
+const formatSize = (bytes) => {
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+const validateFile = (file) => {
+    const ext = file.name.split('.').pop().toLowerCase()
+    if (!ALLOWED_EXT.includes(ext)) {
+        return `Format .${ext} tidak didukung. Gunakan: ${ALLOWED_EXT.join(', ')}`
+    }
+    if (file.size > MAX_FILE_SIZE) {
+        return `Ukuran file maksimal ${formatSize(MAX_FILE_SIZE)}`
+    }
+    return ''
+}
+
+const setFile = (file) => {
+    if (!file) return
+    const error = validateFile(file)
+    fileError.value = error
+    if (error) return
+    form.file = file
+    form.clearErrors('file')
+}
+
+const openFilePicker = () => fileInput.value?.click()
+
+const onFileChange = (e) => {
+    setFile(e.target.files[0])
+    e.target.value = '' 
+}
+
+const onDragOver = () => {
+    isDragging.value = true
+}
+
+const onDragLeave = (e) => {
+    if (e.currentTarget.contains(e.relatedTarget)) return
+    isDragging.value = false
+}
+
+const onDrop = (e) => {
+    isDragging.value = false
+    setFile(e.dataTransfer.files[0])
+}
+
+const removeFile = () => {
+    form.file = null
+    fileError.value = ''
+}
+
+// ===== Retensi =====
 const getSuggestedRetentionYears = (kategori, klasifikasi = '') => {
     if (!kategori) return 5
     if (klasifikasi && props.retentionRules && props.retentionRules.length > 0) {
@@ -53,6 +115,8 @@ const getSuggestedRetentionYears = (kategori, klasifikasi = '') => {
 
 watch(() => props.show, (val) => {
     if (val) {
+        fileError.value = ''
+        form.file = null
         if (props.document) {
             isEdit.value = true
             form.nomor = props.document.nomor
@@ -95,6 +159,8 @@ const selectStatus = (value) => {
 
 const close = () => {
     form.clearErrors()
+    fileError.value = ''
+    form.file = null
     emit('close')
 }
 
@@ -104,13 +170,19 @@ const submit = () => {
     }
 
     if (isEdit.value) {
-        form.put(`/dokumen/${props.document.id_dokumen ?? props.document.id}`, {
-            preserveScroll: true,
-            onSuccess: () => emit('saved'),
-        })
+        // Laravel tidak membaca file di request PUT multipart,
+        // jadi dikirim sebagai POST dengan method spoofing.
+        form
+            .transform((data) => ({ ...data, _method: 'put' }))
+            .post(`/dokumen/${props.document.id_dokumen ?? props.document.id}`, {
+                preserveScroll: true,
+                forceFormData: true,
+                onSuccess: () => emit('saved'),
+            })
     } else {
-        form.post('/dokumen', {
+        form.transform((data) => data).post('/dokumen', {
             preserveScroll: true,
+            forceFormData: true,
             onSuccess: () => {
                 form.reset()
                 form.ruang_lingkup = 'Internal'
@@ -126,7 +198,7 @@ const submit = () => {
         v-if="show"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm"
     >
-        <div class="w-[440px] rounded-[14px] bg-white px-[36px] py-[32px] shadow-lg">
+        <div class="max-h-[90vh] w-[440px] overflow-y-auto rounded-[14px] bg-white px-[36px] py-[32px] shadow-lg">
 
             <h2 class="mb-[20px] text-[16px] font-bold text-[#1F2130]">
                 {{ isEdit ? 'Edit Dokumen' : 'Tambah Dokumen' }}
@@ -317,6 +389,71 @@ const submit = () => {
                         <p v-if="form.errors.masa_retensi" class="mt-[4px] text-[10px] text-red-500">{{ form.errors.masa_retensi }}</p>
                     </div>
 
+                </div>
+
+                <!-- Upload File -->
+                <div>
+                    <label class="text-[12px] font-semibold text-[#1F2130]">File Dokumen</label>
+
+                    <input
+                        ref="fileInput"
+                        type="file"
+                        class="hidden"
+                        :accept="ALLOWED_EXT.map(e => '.' + e).join(',')"
+                        @change="onFileChange"
+                    />
+
+                    <!-- Dropzone (tampil jika belum ada file) -->
+                    <div
+                        v-if="!form.file"
+                        @click="openFilePicker"
+                        @dragenter.prevent="onDragOver"
+                        @dragover.prevent="onDragOver"
+                        @dragleave.prevent="onDragLeave"
+                        @drop.prevent="onDrop"
+                        :class="[
+                            'mt-[6px] flex cursor-pointer flex-col items-center justify-center rounded-[7px] border border-dashed px-[12px] py-[18px] text-center transition',
+                            isDragging
+                                ? 'border-[#464995] bg-[#ECECF8]'
+                                : 'border-[#BDBDBD] bg-[#F5F5F5] hover:border-[#464995]',
+                        ]"
+                    >
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="mb-[6px]">
+                            <path d="M12 16V4m0 0L8 8m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"
+                                  stroke="#464995" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <p class="text-[12px] text-[#555A63]">
+                            <span v-if="isDragging">Lepaskan file di sini</span>
+                            <span v-else>
+                                Seret &amp; lepas file ke sini, atau
+                                <span class="font-semibold text-[#464995]">pilih file</span>
+                            </span>
+                        </p>
+                        <p class="mt-[2px] text-[10px] text-[#8A8F98]">
+                            PDF, DOC, XLS, PPT, JPG, PNG · maks. 10 MB
+                        </p>
+                    </div>
+
+                    <!-- Preview file terpilih -->
+                    <div
+                        v-else
+                        class="mt-[6px] flex items-center justify-between rounded-[7px] border border-[#DCDCDC] bg-[#F5F5F5] px-[12px] py-[10px]"
+                    >
+                        <div class="min-w-0">
+                            <p class="truncate text-[12px] font-semibold text-[#1F2130]">{{ form.file.name }}</p>
+                            <p class="text-[10px] text-[#8A8F98]">{{ formatSize(form.file.size) }}</p>
+                        </div>
+                        <button
+                            type="button"
+                            @click="removeFile"
+                            class="ml-[12px] text-[11px] font-semibold text-[#B3413B] hover:underline"
+                        >
+                            Hapus
+                        </button>
+                    </div>
+
+                    <p v-if="fileError" class="mt-[4px] text-[10px] text-red-500">{{ fileError }}</p>
+                    <p v-else-if="form.errors.file" class="mt-[4px] text-[10px] text-red-500">{{ form.errors.file }}</p>
                 </div>
 
                 <!-- Action buttons -->
