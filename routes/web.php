@@ -28,3 +28,5 @@ Route::get('/pengaturan', [RetentionSettingController::class, 'index'])->name('p
 Route::post('/pengaturan', [RetentionSettingController::class, 'store'])->name('pengaturan.store');
 Route::put('/pengaturan/{setting}', [RetentionSettingController::class, 'update'])->name('pengaturan.update');
 Route::delete('/pengaturan/{setting}', [RetentionSettingController::class, 'destroy'])->name('pengaturan.destroy');
+Route::get('/pengaturan-template', [RetentionSettingController::class, 'template'])->name('pengaturan.template');
+Route::post('/pengaturan-import', [RetentionSettingController::class, 'import'])->name('pengaturan.import');

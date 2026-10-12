@@ -8,7 +8,6 @@ use Illuminate\Support\Carbon;
 
 class DocumentRetensi
 {
-
     public static function syncExpired(): int
     {
         self::reconcileSoftDeleted();

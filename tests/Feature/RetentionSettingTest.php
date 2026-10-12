@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Imports\RetentionSettingsImport;
 use App\Models\Document;
 use App\Models\RetentionSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -131,5 +132,79 @@ class RetentionSettingTest extends TestCase
             'document_id' => $doc->id,
             'penerima' => 'Manager HR',
         ]);
+    }
+
+    public function test_can_download_retention_setting_template(): void
+    {
+        $response = $this->get('/pengaturan-template');
+        $response->assertStatus(200);
+        $response->assertHeader('content-disposition');
+    }
+
+    public function test_import_validation_requires_file(): void
+    {
+        $response = $this->post('/pengaturan-import', []);
+        $response->assertSessionHasErrors('file');
+    }
+
+    public function test_retention_settings_import_model_logic(): void
+    {
+        RetentionSetting::query()->create([
+            'kategori' => 'Umum',
+            'klasifikasi' => null,
+            'tahun' => 5,
+            'keterangan' => 'Awal',
+        ]);
+
+        $import = new RetentionSettingsImport;
+
+        // Test prepareForValidation with '5 Tahun' and lowercase category
+        $prepared = $import->prepareForValidation([
+            'kategori' => 'umum',
+            'klasifikasi' => 'Pedoman Teknis',
+            'masa_retensi' => '5 Tahun',
+            'keterangan' => 'Pedoman',
+        ], 1);
+
+        $this->assertSame('Umum', $prepared['kategori']);
+        $this->assertSame(5, $prepared['tahun']);
+
+        // Model creation
+        $model = $import->model($prepared);
+        $this->assertNotNull($model);
+        $model->save();
+
+        $this->assertDatabaseHas('retention_settings', [
+            'kategori' => 'Umum',
+            'klasifikasi' => 'Pedoman Teknis',
+            'tahun' => 5,
+        ]);
+
+        // Model update for existing default
+        $updatePrepared = $import->prepareForValidation([
+            'kategori' => 'Umum',
+            'klasifikasi' => '',
+            'tahun' => '7',
+            'keterangan' => 'Default baru',
+        ], 2);
+
+        $updatedModel = $import->model($updatePrepared);
+        $this->assertNotNull($updatedModel);
+        $updatedModel->save();
+
+        $this->assertDatabaseHas('retention_settings', [
+            'kategori' => 'Umum',
+            'klasifikasi' => null,
+            'tahun' => 7,
+            'keterangan' => 'Default baru',
+        ]);
+
+        // Example row is skipped
+        $exampleRow = $import->prepareForValidation([
+            'kategori' => 'Umum',
+            'klasifikasi' => 'Contoh Klasifikasi (hapus baris ini)',
+            'tahun' => '5',
+        ], 3);
+        $this->assertNull($import->model($exampleRow));
     }
 }

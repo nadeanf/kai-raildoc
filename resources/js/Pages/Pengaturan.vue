@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useForm, router, usePage } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
+import ImportExcelPengaturan from './ImportExcelPengaturan.vue'
 
 const props = defineProps({
     settings: { type: Array, default: () => [] },
@@ -11,8 +12,17 @@ const props = defineProps({
 const page = usePage()
 
 const showModal = ref(false)
+const showImportModal = ref(false)
 const isEdit = ref(false)
 const editingSetting = ref(null)
+
+const openImportModal = () => {
+    showImportModal.value = true
+}
+
+const closeImportModal = () => {
+    showImportModal.value = false
+}
 
 const form = useForm({
     kategori: '',
@@ -88,14 +98,39 @@ const destroySetting = (setting) => {
                         Nilai retensi ini otomatis terisi saat menambah dokumen baru sesuai kategorinya.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    @click="openTambah"
-                    class="h-[42px] px-[20px] rounded-[9px] bg-[#FF9A68] hover:bg-[#ffa97e] text-white text-[13px] font-bold flex items-center gap-[8px] transition shadow"
-                >
-                    <span class="text-[18px] font-normal leading-none">+</span>
-                    Tambah Aturan Retensi
-                </button>
+                <div class="flex items-center gap-[10px] flex-wrap">
+                    <button
+                        type="button"
+                        @click="openImportModal"
+                        class="h-[42px] px-[18px] rounded-[9px] bg-[#22C55E] hover:bg-[#1fb355] text-white text-[13px] font-semibold flex items-center justify-center gap-[7px] transition shadow"
+                    >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M6 3H14L19 8V21H6C4.89543 21 4 20.1046 4 19V5C4 3.89543 4.89543 3 6 3Z"
+                                stroke="white"
+                                stroke-width="1.7"
+                                stroke-linejoin="round"
+                            />
+                            <path d="M14 3V8H19" stroke="white" stroke-width="1.7" stroke-linejoin="round" />
+                            <path
+                                d="M9 14L11 16L15 12"
+                                stroke="white"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                        Import Excel
+                    </button>
+                    <button
+                        type="button"
+                        @click="openTambah"
+                        class="h-[42px] px-[20px] rounded-[9px] bg-[#FF9A68] hover:bg-[#ffa97e] text-white text-[13px] font-bold flex items-center gap-[8px] transition shadow"
+                    >
+                        <span class="text-[18px] font-normal leading-none">+</span>
+                        Tambah Aturan Retensi
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -105,6 +140,14 @@ const destroySetting = (setting) => {
             class="mt-[16px] rounded-[10px] bg-green-50 border border-green-200 px-[16px] py-[12px] text-[13px] font-medium text-green-700 flex items-center justify-between"
         >
             <span>{{ page.props.flash.success }}</span>
+        </div>
+
+        <!-- Error Message -->
+        <div
+            v-if="page.props.errors?.file || page.props.errors?.error"
+            class="mt-[16px] rounded-[10px] bg-red-50 border border-red-200 px-[16px] py-[12px] text-[13px] font-medium text-red-700 flex items-center justify-between"
+        >
+            <span>{{ Array.isArray(page.props.errors?.file) ? page.props.errors.file.join(' | ') : (page.props.errors?.file || page.props.errors?.error) }}</span>
         </div>
 
         <!-- Tabel Pengaturan -->
@@ -284,5 +327,12 @@ const destroySetting = (setting) => {
                 </form>
             </div>
         </div>
+
+        <!-- Modal Import Excel -->
+        <ImportExcelPengaturan
+            :show="showImportModal"
+            @close="closeImportModal"
+            @imported="closeImportModal"
+        />
     </MainLayout>
 </template>
