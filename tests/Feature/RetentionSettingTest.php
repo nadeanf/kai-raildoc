@@ -6,6 +6,7 @@ use App\Imports\RetentionSettingsImport;
 use App\Models\Document;
 use App\Models\RetentionSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class RetentionSettingTest extends TestCase
@@ -206,5 +207,37 @@ class RetentionSettingTest extends TestCase
             'tahun' => '5',
         ], 3);
         $this->assertNull($import->model($exampleRow));
+    }
+
+    public function test_import_rejects_document_template(): void
+    {
+        $raw = "Nomor,Nama,Lingkup,Kategori,Jenis,Klasifikasi,Versi,Tanggal Rilis,Status,Masa Retensi\nCONTOH/001/2026,Contoh Dokumen,Internal,Umum,Hardcopy,Pedoman,1.0,2026-01-15,Aktif,3 Tahun\n";
+        $file = UploadedFile::fake()->createWithContent('template-dokumen.csv', $raw);
+
+        $response = $this->post('/pengaturan-import', [
+            'file' => $file,
+        ]);
+
+        $response->assertSessionHasErrors('file');
+        $this->assertTrue(str_contains(
+            session('errors')->first('file'),
+            'Format file tidak sesuai'
+        ));
+    }
+
+    public function test_import_rejects_empty_or_example_only_retention_template(): void
+    {
+        $raw = "Kategori,Klasifikasi,Masa Retensi,Keterangan\nUmum,Contoh Klasifikasi (hapus baris ini),5 Tahun,Contoh keterangan\n";
+        $file = UploadedFile::fake()->createWithContent('template-retensi.csv', $raw);
+
+        $response = $this->post('/pengaturan-import', [
+            'file' => $file,
+        ]);
+
+        $response->assertSessionHasErrors('file');
+        $this->assertTrue(str_contains(
+            session('errors')->first('file'),
+            'Tidak ada data aturan retensi yang berhasil diimpor'
+        ));
     }
 }

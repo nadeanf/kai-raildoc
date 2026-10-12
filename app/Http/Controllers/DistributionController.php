@@ -18,6 +18,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\HeadingRowImport;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
@@ -150,6 +151,23 @@ class DistributionController extends Controller
             'file.mimes' => 'File harus berformat Excel (.xlsx, .xls) atau CSV.',
         ]);
 
+        try {
+            $headingImport = new HeadingRowImport;
+            $headings = $headingImport->toArray($request->file('file'));
+            $firstSheetHeadings = $headings[0][0] ?? [];
+        } catch (\Throwable) {
+            return redirect()
+                ->route('distribusi.index')
+                ->withErrors(['file' => 'File tidak dapat dibaca. Pastikan file Excel valid dan tidak rusak.']);
+        }
+
+        $requiredHeadings = ['tanggal', 'nama_dokumen', 'jenis', 'pelaksana', 'penerima', 'sarana'];
+        if (array_diff($requiredHeadings, $firstSheetHeadings) !== []) {
+            return redirect()
+                ->route('distribusi.index')
+                ->withErrors(['file' => 'Format file tidak sesuai. Pastikan menggunakan Template Distribusi Dokumen yang diunduh dari menu ini.']);
+        }
+
         $import = new DistributionsImport;
 
         Excel::import($import, $request->file('file'));
@@ -157,10 +175,14 @@ class DistributionController extends Controller
         $failures = $import->failureMessages();
         $imported = $import->imported;
 
-        if ($imported === 0 && $failures !== []) {
+        if ($imported === 0) {
+            $errorMsg = $failures !== []
+                ? implode(' | ', array_slice($failures, 0, 5))
+                : 'Tidak ada data distribusi yang berhasil diimpor. Pastikan file berisi data dan bukan hanya baris contoh template.';
+
             return redirect()
                 ->route('distribusi.index')
-                ->withErrors(['file' => $failures]);
+                ->withErrors(['file' => $errorMsg]);
         }
 
         $message = $imported.' distribusi berhasil diimpor.';

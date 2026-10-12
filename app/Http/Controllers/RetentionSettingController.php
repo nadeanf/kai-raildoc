@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\HeadingRowImport;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class RetentionSettingController extends Controller
@@ -94,6 +95,30 @@ class RetentionSettingController extends Controller
             'file.mimes' => 'File harus berformat Excel (.xlsx, .xls) atau CSV.',
         ]);
 
+        try {
+            $headingImport = new HeadingRowImport;
+            $headings = $headingImport->toArray($request->file('file'));
+            $firstSheetHeadings = $headings[0][0] ?? [];
+        } catch (\Throwable) {
+            return redirect()
+                ->route('pengaturan.index')
+                ->withErrors(['file' => 'File tidak dapat dibaca. Pastikan file Excel valid dan tidak rusak.']);
+        }
+
+        $disallowed = ['nomor', 'nama', 'lingkup', 'nama_dokumen', 'pelaksana', 'penerima', 'sarana'];
+        $hasDisallowed = array_intersect($disallowed, $firstSheetHeadings) !== [];
+
+        $hasKategori = in_array('kategori', $firstSheetHeadings, true);
+        $hasMasaRetensi = in_array('masa_retensi', $firstSheetHeadings, true)
+            || in_array('tahun', $firstSheetHeadings, true)
+            || in_array('masa_retensi_tahun', $firstSheetHeadings, true);
+
+        if ($hasDisallowed || ! $hasKategori || ! $hasMasaRetensi) {
+            return redirect()
+                ->route('pengaturan.index')
+                ->withErrors(['file' => 'Format file tidak sesuai. Pastikan menggunakan Template Pengaturan Masa Retensi yang diunduh dari menu ini.']);
+        }
+
         $import = new RetentionSettingsImport;
 
         Excel::import($import, $request->file('file'));
@@ -101,10 +126,14 @@ class RetentionSettingController extends Controller
         $failures = $import->failureMessages();
         $imported = $import->imported;
 
-        if ($imported === 0 && $failures !== []) {
+        if ($imported === 0) {
+            $errorMsg = $failures !== []
+                ? implode(' | ', array_slice($failures, 0, 5))
+                : 'Tidak ada data aturan retensi yang berhasil diimpor. Pastikan file berisi data dan bukan hanya baris contoh template.';
+
             return redirect()
                 ->route('pengaturan.index')
-                ->withErrors(['file' => $failures]);
+                ->withErrors(['file' => $errorMsg]);
         }
 
         $message = $imported.' aturan retensi berhasil diimpor.';

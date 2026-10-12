@@ -21,6 +21,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\HeadingRowImport;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
@@ -159,6 +160,23 @@ class DocumentController extends Controller
             'file.mimes' => 'File harus berformat Excel (.xlsx, .xls) atau CSV.',
         ]);
 
+        try {
+            $headingImport = new HeadingRowImport;
+            $headings = $headingImport->toArray($request->file('file'));
+            $firstSheetHeadings = $headings[0][0] ?? [];
+        } catch (\Throwable) {
+            return redirect()
+                ->route('dokumen.index')
+                ->withErrors(['file' => 'File tidak dapat dibaca. Pastikan file Excel valid dan tidak rusak.']);
+        }
+
+        $requiredHeadings = ['nomor', 'nama', 'lingkup', 'kategori', 'jenis', 'klasifikasi', 'tanggal_rilis', 'status', 'masa_retensi'];
+        if (array_diff($requiredHeadings, $firstSheetHeadings) !== []) {
+            return redirect()
+                ->route('dokumen.index')
+                ->withErrors(['file' => 'Format file tidak sesuai. Pastikan menggunakan Template Daftar Dokumen yang diunduh dari menu ini.']);
+        }
+
         $import = new DocumentsImport;
 
         Excel::import($import, $request->file('file'));
@@ -166,10 +184,14 @@ class DocumentController extends Controller
         $failures = $import->failureMessages();
         $imported = $import->imported;
 
-        if ($imported === 0 && $failures !== []) {
+        if ($imported === 0) {
+            $errorMsg = $failures !== []
+                ? implode(' | ', array_slice($failures, 0, 5))
+                : 'Tidak ada data dokumen yang berhasil diimpor. Pastikan file berisi data dan bukan hanya baris contoh template.';
+
             return redirect()
                 ->route('dokumen.index')
-                ->withErrors(['file' => $failures]);
+                ->withErrors(['file' => $errorMsg]);
         }
 
         $message = $imported.' dokumen berhasil diimpor.';

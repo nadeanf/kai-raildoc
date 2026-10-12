@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { router, usePage } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDaftarDokumen from './FormTambahDaftarDokumen.vue'
 import KonfirmasiHapus from './KonfirmasiHapus.vue'
@@ -15,6 +15,8 @@ const props = defineProps({
     retention_defaults: { type: Object, default: () => ({}) },
     retention_rules: { type: Array, default: () => [] },
 })
+
+const page = usePage()
 
 const showLingkup = ref(false)
 const showKategori = ref(false)
@@ -240,6 +242,21 @@ const closeDetailModal = () => {
             Kembali ke Daftar Dokumen
         </button>
 
+        <!-- Flash Message -->
+        <div
+            v-if="page.props.flash?.success"
+            class="mt-[16px] rounded-[10px] bg-green-50 border border-green-200 px-[16px] py-[12px] text-[13px] font-medium text-green-700 flex items-center justify-between"
+        >
+            <span>{{ page.props.flash.success }}</span>
+        </div>
+
+        <!-- Error Message -->
+        <div
+            v-if="page.props.errors?.file || page.props.errors?.error"
+            class="mt-[16px] rounded-[10px] bg-red-50 border border-red-200 px-[16px] py-[12px] text-[13px] font-medium text-red-700 flex items-center justify-between"
+        >
+            <span>{{ Array.isArray(page.props.errors?.file) ? page.props.errors.file.join(' | ') : (page.props.errors?.file || page.props.errors?.error) }}</span>
+        </div>
 
         <!-- Tabel Dokumen -->
         <section class="mt-[18px] rounded-[14px] border border-[#DEDEDE] bg-white overflow-visible">

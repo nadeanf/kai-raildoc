@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { router, usePage } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import FormTambahDistribusiDokumen from './FormTambahDistribusiDokumen.vue'
 import DetailDistribusiDokumen from './DetailDistribusiDokumen.vue'
@@ -13,6 +13,8 @@ const props = defineProps({
     stats: { type: Object, default: () => ({ total: 0, email: 0, kurir: 0, penyerahanLangsung: 0 }) },
     filters: { type: Object, default: () => ({}) },
 })
+
+const page = usePage()
 
 const showJenis = ref(false)
 const showSarana = ref(false)
@@ -246,6 +248,21 @@ const closeExportModal = () => { showExportModal.value = false }
 
         </section>
 
+        <!-- Flash Message -->
+        <div
+            v-if="page.props.flash?.success"
+            class="mt-[16px] rounded-[10px] bg-green-50 border border-green-200 px-[16px] py-[12px] text-[13px] font-medium text-green-700 flex items-center justify-between"
+        >
+            <span>{{ page.props.flash.success }}</span>
+        </div>
+
+        <!-- Error Message -->
+        <div
+            v-if="page.props.errors?.file || page.props.errors?.error"
+            class="mt-[16px] rounded-[10px] bg-red-50 border border-red-200 px-[16px] py-[12px] text-[13px] font-medium text-red-700 flex items-center justify-between"
+        >
+            <span>{{ Array.isArray(page.props.errors?.file) ? page.props.errors.file.join(' | ') : (page.props.errors?.file || page.props.errors?.error) }}</span>
+        </div>
 
         <!-- TABEL DISTRIBUSI -->
         <section class="mt-[18px] rounded-[14px] border border-[#DEDEDE] bg-white overflow-visible">
