@@ -38,6 +38,10 @@ class DocumentsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel, WithHe
         $tanggalAkhir = MasaRetensi::endDate($tanggalRilis, $masa);
         $status = trim((string) ($row['status'] ?? StatusDokumen::Aktif->value)) ?: StatusDokumen::Aktif->value;
 
+        $masaInaktifRaw = (string) ($row['masa_retensi_inaktif'] ?? '2 Tahun');
+        $masaInaktif = MasaRetensi::normalize($masaInaktifRaw) ?: '2 Tahun';
+        $tanggalAkhirInaktif = MasaRetensi::endDate($tanggalAkhir ?? $tanggalRilis, $masaInaktif);
+
         if (
             $status === StatusDokumen::Aktif->value
             && $tanggalAkhir
@@ -60,6 +64,8 @@ class DocumentsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel, WithHe
             'status' => $status,
             'masa_retensi' => $masa,
             'tanggal_akhir_retensi' => $tanggalAkhir,
+            'masa_retensi_inaktif' => $masaInaktif,
+            'tanggal_akhir_inaktif' => $tanggalAkhirInaktif,
         ]);
     }
 

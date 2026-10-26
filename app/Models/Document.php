@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'status',
     'masa_retensi',
     'tanggal_akhir_retensi',
+    'masa_retensi_inaktif',
+    'tanggal_akhir_inaktif',
     'file_path',
     'file_name',
 ])]
@@ -43,6 +45,7 @@ class Document extends Model
             'status' => StatusDokumen::class,
             'tanggal_rilis' => 'date',
             'tanggal_akhir_retensi' => 'datetime',
+            'tanggal_akhir_inaktif' => 'datetime',
         ];
     }
 

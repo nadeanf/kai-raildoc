@@ -82,7 +82,8 @@ class DocumentController extends Controller
                 'status' => StatusDokumen::values(),
             ],
             'retention_defaults' => RetentionSetting::query()->whereNull('klasifikasi')->pluck('tahun', 'kategori')->all(),
-            'retention_rules' => RetentionSetting::query()->get(['kategori', 'klasifikasi', 'tahun']),
+            'retention_inactive_defaults' => RetentionSetting::query()->whereNull('klasifikasi')->pluck('tahun_inaktif', 'kategori')->all(),
+            'retention_rules' => RetentionSetting::query()->get(['kategori', 'klasifikasi', 'tahun', 'tahun_inaktif']),
         ]);
     }
 
@@ -222,6 +223,14 @@ class DocumentController extends Controller
             $request->merge(['masa_retensi' => $years.' Tahun']);
         }
 
+        if (! $request->filled('masa_retensi_inaktif') && $request->filled('kategori')) {
+            $inactiveYears = RetentionSetting::getInactiveYearsFor(
+                $request->string('kategori')->toString(),
+                $request->input('klasifikasi')
+            );
+            $request->merge(['masa_retensi_inaktif' => $inactiveYears.' Tahun']);
+        }
+
         if ($request->filled('masa_retensi')) {
             $rawMasa = $request->string('masa_retensi')->toString();
 
@@ -253,6 +262,19 @@ class DocumentController extends Controller
             }
         }
 
+        if ($request->filled('masa_retensi_inaktif')) {
+            $rawMasaInaktif = $request->string('masa_retensi_inaktif')->toString();
+            if (is_numeric($rawMasaInaktif)) {
+                $rawMasaInaktif = ((int) $rawMasaInaktif).' Tahun';
+            }
+            $masaInaktif = MasaRetensi::normalize($rawMasaInaktif) ?: '2 Tahun';
+            $startDate = $request->input('tanggal_akhir_retensi') ?? $request->input('tanggal_rilis');
+            $request->merge([
+                'masa_retensi_inaktif' => $masaInaktif,
+                'tanggal_akhir_inaktif' => MasaRetensi::endDate($startDate, $masaInaktif),
+            ]);
+        }
+
         if (! $request->filled('versi')) {
             $request->merge(['versi' => '1.0']);
         }
@@ -278,6 +300,8 @@ class DocumentController extends Controller
             'status' => ['required', Rule::enum(StatusDokumen::class)],
             'masa_retensi' => ['required', 'string', 'max:50'],
             'tanggal_akhir_retensi' => ['nullable', 'date'],
+            'masa_retensi_inaktif' => ['nullable', 'string', 'max:50'],
+            'tanggal_akhir_inaktif' => ['nullable', 'date'],
         ], [
             'nomor.unique' => 'Nomor dokumen sudah digunakan.',
         ]);
@@ -340,7 +364,13 @@ class DocumentController extends Controller
             'status' => $document->status->value,
             'retensi' => $document->masa_retensi,
             'masa_retensi' => $document->masa_retensi,
+            'retensi_inaktif' => $document->masa_retensi_inaktif ?? '2 Tahun',
+            'masa_retensi_inaktif' => $document->masa_retensi_inaktif ?? '2 Tahun',
             'tanggal_akhir_retensi' => $document->tanggal_akhir_retensi?->format('Y-m-d H:i:s'),
+            'tanggal_akhir_retensi_formatted' => $document->tanggal_akhir_retensi?->format('d/m/Y'),
+            'tanggal_akhir_inaktif' => $document->tanggal_akhir_inaktif?->format('Y-m-d H:i:s'),
+            'tanggal_akhir_inaktif_formatted' => $document->tanggal_akhir_inaktif?->format('d/m/Y'),
+            'is_inaktif_expired' => $document->tanggal_akhir_inaktif ? $document->tanggal_akhir_inaktif->lt(Carbon::now()) : false,
             'deleted' => $document->status === StatusDokumen::TidakAktif,
             'file_name' => $document->file_name,
             'file_url' => $document->file_path ? '/storage/'.$document->file_path : null,

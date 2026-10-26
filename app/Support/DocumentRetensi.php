@@ -38,9 +38,17 @@ class DocumentRetensi
             $document->restore();
         }
 
-        $document->update([
+        $data = [
             'status' => StatusDokumen::TidakAktif,
-        ]);
+        ];
+
+        if (! $document->tanggal_akhir_inaktif) {
+            $masaInaktif = $document->masa_retensi_inaktif ?: '2 Tahun';
+            $startDate = $document->tanggal_akhir_retensi ?? Carbon::now();
+            $data['tanggal_akhir_inaktif'] = MasaRetensi::endDate($startDate, $masaInaktif);
+        }
+
+        $document->update($data);
 
         return $document->refresh();
     }

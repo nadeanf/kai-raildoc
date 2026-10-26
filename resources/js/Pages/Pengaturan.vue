@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useForm, router, usePage } from '@inertiajs/vue3'
 import MainLayout from '../Layouts/MainLayout.vue'
 import ImportExcelPengaturan from './ImportExcelPengaturan.vue'
@@ -16,6 +16,28 @@ const showImportModal = ref(false)
 const isEdit = ref(false)
 const editingSetting = ref(null)
 
+const searchQuery = ref('')
+const selectedKategoriFilter = ref('Semua')
+
+const filteredSettings = computed(() => {
+    return props.settings.filter((item) => {
+        if (selectedKategoriFilter.value !== 'Semua' && item.kategori !== selectedKategoriFilter.value) {
+            return false
+        }
+
+        if (!searchQuery.value) return true
+
+        const q = searchQuery.value.toLowerCase().trim()
+        const matchKategori = (item.kategori || '').toLowerCase().includes(q)
+        const matchKlasifikasi = (item.klasifikasi || '').toLowerCase().includes(q)
+        const matchKeterangan = (item.keterangan || '').toLowerCase().includes(q)
+        const matchTahun = String(item.tahun || '').includes(q) || `${item.tahun} tahun`.toLowerCase().includes(q)
+        const matchTahunInaktif = String(item.tahun_inaktif || '').includes(q) || `${item.tahun_inaktif} tahun`.toLowerCase().includes(q)
+
+        return matchKategori || matchKlasifikasi || matchKeterangan || matchTahun || matchTahunInaktif
+    })
+})
+
 const openImportModal = () => {
     showImportModal.value = true
 }
@@ -28,6 +50,7 @@ const form = useForm({
     kategori: '',
     klasifikasi: '',
     tahun: '',
+    tahun_inaktif: 2,
     keterangan: '',
 })
 
@@ -38,6 +61,7 @@ const openTambah = () => {
     form.kategori = ''
     form.klasifikasi = ''
     form.tahun = ''
+    form.tahun_inaktif = 2
     form.keterangan = ''
     form.clearErrors()
     showModal.value = true
@@ -49,6 +73,7 @@ const openEdit = (setting) => {
     form.kategori = setting.kategori
     form.klasifikasi = setting.klasifikasi || ''
     form.tahun = setting.tahun
+    form.tahun_inaktif = setting.tahun_inaktif ?? 2
     form.keterangan = setting.keterangan || ''
     form.clearErrors()
     showModal.value = true
@@ -152,10 +177,46 @@ const destroySetting = (setting) => {
 
         <!-- Tabel Pengaturan -->
         <section class="mt-[18px] rounded-[14px] border border-[#DEDEDE] bg-white overflow-hidden shadow-sm">
-            <div class="px-[24px] py-[18px] border-b border-[#E5E5E5] flex items-center justify-between">
+            <div class="px-[24px] py-[16px] border-b border-[#E5E5E5] flex items-center justify-between flex-wrap gap-[12px]">
                 <div>
                     <h2 class="text-[15px] font-bold text-[#1F2130]">Daftar Aturan Masa Retensi</h2>
                     <p class="text-[12px] text-[#787B86]">Masa retensi dihitung per tahun sejak tanggal rilis dokumen</p>
+                </div>
+
+                <div class="flex items-center gap-[10px] flex-wrap">
+                    <!-- Filter Kategori -->
+                    <select
+                        v-model="selectedKategoriFilter"
+                        class="h-[38px] rounded-[9px] border border-[#DCDCDC] bg-[#F8F8F8] px-[12px] text-[13px] text-[#555A63] outline-none focus:border-[#464995] transition cursor-pointer"
+                    >
+                        <option value="Semua">Semua Kategori</option>
+                        <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+                    </select>
+
+                    <!-- Search Bar -->
+                    <div class="w-[260px] h-[38px] rounded-[9px] border border-[#DCDCDC] bg-[#F8F8F8] flex items-center px-[12px] focus-within:border-[#464995] transition">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="shrink-0" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="11" cy="11" r="7" stroke="#B9BDC7" stroke-width="1.7" />
+                            <path d="M16 16L21 21" stroke="#B9BDC7" stroke-width="1.7" stroke-linecap="round" />
+                        </svg>
+
+                        <input
+                            v-model="searchQuery"
+                            type="text"
+                            placeholder="Cari kategori / klasifikasi..."
+                            class="ml-[8px] w-full bg-transparent outline-none border-none text-[13px] text-[#555] placeholder-[#B9BDC7]"
+                        />
+
+                        <button
+                            v-if="searchQuery"
+                            type="button"
+                            @click="searchQuery = ''"
+                            class="text-[#999] hover:text-[#555] text-[16px] leading-none ml-[4px]"
+                            title="Hapus pencarian"
+                        >
+                            &times;
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -163,17 +224,18 @@ const destroySetting = (setting) => {
                 <table class="w-full border-collapse">
                     <thead>
                         <tr class="bg-[#F8F9FC] h-[46px] border-b border-[#E5E5E5]">
-                            <th class="w-[60px] text-center text-[12px] font-semibold text-[#4F525A]">No</th>
-                            <th class="w-[160px] text-left px-[16px] text-[12px] font-semibold text-[#4F525A]">Kategori Dokumen</th>
-                            <th class="w-[180px] text-left px-[16px] text-[12px] font-semibold text-[#4F525A]">Klasifikasi Khusus</th>
-                            <th class="w-[160px] text-center px-[16px] text-[12px] font-semibold text-[#4F525A]">Masa Retensi</th>
+                            <th class="w-[50px] text-center text-[12px] font-semibold text-[#4F525A]">No</th>
+                            <th class="w-[150px] text-left px-[16px] text-[12px] font-semibold text-[#4F525A]">Kategori Dokumen</th>
+                            <th class="w-[170px] text-left px-[16px] text-[12px] font-semibold text-[#4F525A]">Klasifikasi Khusus</th>
+                            <th class="w-[130px] text-center px-[12px] text-[12px] font-semibold text-[#4F525A]">Retensi Aktif</th>
+                            <th class="w-[130px] text-center px-[12px] text-[12px] font-semibold text-[#4F525A]">Retensi Inaktif</th>
                             <th class="text-left px-[16px] text-[12px] font-semibold text-[#4F525A]">Keterangan</th>
-                            <th class="w-[120px] text-center px-[16px] text-[12px] font-semibold text-[#4F525A]">Aksi</th>
+                            <th class="w-[100px] text-center px-[16px] text-[12px] font-semibold text-[#4F525A]">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr
-                            v-for="(item, index) in settings"
+                            v-for="(item, index) in filteredSettings"
                             :key="item.id"
                             class="h-[52px] border-b border-[#EFEFEF] hover:bg-[#FAFAFD] transition"
                         >
@@ -194,9 +256,14 @@ const destroySetting = (setting) => {
                                 <span v-if="item.klasifikasi" class="font-medium text-[#222]">{{ item.klasifikasi }}</span>
                                 <span v-else class="text-[#A0A4AB] italic">Semua Klasifikasi (Default)</span>
                             </td>
-                            <td class="px-[16px] text-center text-[13px] font-bold text-[#464995]">
-                                <span class="px-[12px] py-[4px] rounded-[6px] bg-[#ECEEFA]">
+                            <td class="px-[12px] text-center text-[13px] font-bold text-[#464995]">
+                                <span class="px-[10px] py-[4px] rounded-[6px] bg-[#ECEEFA]" title="Masa retensi saat dokumen aktif">
                                     {{ item.tahun }} Tahun
+                                </span>
+                            </td>
+                            <td class="px-[12px] text-center text-[13px] font-bold text-[#555A63]">
+                                <span class="px-[10px] py-[4px] rounded-[6px] bg-[#F1F2F6]" title="Masa retensi setelah dokumen tidak aktif">
+                                    {{ item.tahun_inaktif ?? 2 }} Tahun
                                 </span>
                             </td>
                             <td class="px-[16px] text-[12px] text-[#666]">
@@ -212,23 +279,43 @@ const destroySetting = (setting) => {
                                         class="w-[30px] h-[30px] rounded-[7px] bg-[#FFF8E6] flex items-center justify-center text-[#B7791F] hover:bg-[#ffeec2] transition"
                                     >
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                                            <path d="M4 20H8L19 9L15 5L4 16V20Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                             <path d="M4 20H8L19 9L15 5L4 16V20Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
                                             <path d="M13.5 6.5L17.5 10.5" stroke="currentColor" stroke-width="1.8"/>
                                         </svg>
                                     </button>
 
-                                    <!-- Hapus (khusus aturan klasifikasi) -->
                                     <!-- Hapus -->
-<button
-    type="button"
-    title="Hapus"
-    @click="destroySetting(item)"
-    class="w-[30px] h-[30px] rounded-[7px] bg-[#FEECEC] flex items-center justify-center text-[#C53030] hover:bg-[#fed7d7] transition"
->
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-        <path d="M5 7H19M9 7V5H15V7M7 7L8 20H16L17 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-</button>
+                                    <button
+                                        type="button"
+                                        title="Hapus"
+                                        @click="destroySetting(item)"
+                                        class="w-[30px] h-[30px] rounded-[7px] bg-[#FEECEC] flex items-center justify-center text-[#C53030] hover:bg-[#fed7d7] transition"
+                                    >
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                                            <path d="M5 7H19M9 7V5H15V7M7 7L8 20H16L17 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Baris kosong jika tidak ada hasil -->
+                        <tr v-if="filteredSettings.length === 0">
+                            <td colspan="7" class="py-[36px] text-center text-[13px] text-[#888]">
+                                <div class="flex flex-col items-center justify-center gap-[6px]">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-[#B9BDC7]">
+                                        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7" />
+                                        <path d="M16 16L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                                    </svg>
+                                    <span>Tidak ada aturan retensi yang sesuai dengan filter pencarian.</span>
+                                    <button
+                                        v-if="searchQuery || selectedKategoriFilter !== 'Semua'"
+                                        type="button"
+                                        @click="searchQuery = ''; selectedKategoriFilter = 'Semua'"
+                                        class="text-[#464995] hover:underline text-[12px] font-medium mt-[4px]"
+                                    >
+                                        Reset Filter & Pencarian
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -275,25 +362,47 @@ const destroySetting = (setting) => {
                         <p v-if="form.errors.klasifikasi" class="mt-[4px] text-[11px] text-red-500">{{ form.errors.klasifikasi }}</p>
                     </div>
 
-                    <!-- Masa Retensi (Tahun) -->
-                    <div>
-                        <label class="text-[12px] font-semibold text-[#1F2130]">
-                            Masa Retensi (Tahun)
-                        </label>
-                        <div class="mt-[6px] flex items-center rounded-[8px] border border-[#DCDCDC] bg-[#F8F9FA] px-[12px] focus-within:border-[#464995]">
-                            <input
-                                v-model.number="form.tahun"
-                                type="number"
-                                min="1"
-                                max="100"
-                                placeholder="cth. 5"
-                                required
-                                class="h-[40px] w-full bg-transparent text-[13px] font-bold text-[#1F2130] outline-none"
-                            />
-                            <span class="text-[13px] font-bold text-[#464995] shrink-0">Tahun</span>
+                    <!-- Masa Retensi (Aktif & Inaktif) -->
+                    <div class="grid grid-cols-2 gap-[14px]">
+                        <div>
+                            <label class="text-[12px] font-semibold text-[#1F2130]">
+                                Retensi Aktif (Tahun)
+                            </label>
+                            <div class="mt-[6px] flex items-center rounded-[8px] border border-[#DCDCDC] bg-[#F8F9FA] px-[12px] focus-within:border-[#464995]">
+                                <input
+                                    v-model.number="form.tahun"
+                                    type="number"
+                                    min="1"
+                                    max="100"
+                                    placeholder="cth. 5"
+                                    required
+                                    class="h-[40px] w-full bg-transparent text-[13px] font-bold text-[#1F2130] outline-none"
+                                />
+                                <span class="text-[13px] font-bold text-[#464995] shrink-0">Tahun</span>
+                            </div>
+                            <p class="mt-[4px] text-[11px] text-[#777]">Saat dokumen aktif</p>
+                            <p v-if="form.errors.tahun" class="mt-[4px] text-[11px] text-red-500">{{ form.errors.tahun }}</p>
                         </div>
-                        <p class="mt-[4px] text-[11px] text-[#777]">Masa retensi menggunakan satuan <strong>Tahun</strong></p>
-                        <p v-if="form.errors.tahun" class="mt-[4px] text-[11px] text-red-500">{{ form.errors.tahun }}</p>
+
+                        <div>
+                            <label class="text-[12px] font-semibold text-[#1F2130]">
+                                Retensi Inaktif (Tahun)
+                            </label>
+                            <div class="mt-[6px] flex items-center rounded-[8px] border border-[#DCDCDC] bg-[#F8F9FA] px-[12px] focus-within:border-[#464995]">
+                                <input
+                                    v-model.number="form.tahun_inaktif"
+                                    type="number"
+                                    min="1"
+                                    max="100"
+                                    placeholder="cth. 2"
+                                    required
+                                    class="h-[40px] w-full bg-transparent text-[13px] font-bold text-[#1F2130] outline-none"
+                                />
+                                <span class="text-[13px] font-bold text-[#464995] shrink-0">Tahun</span>
+                            </div>
+                            <p class="mt-[4px] text-[11px] text-[#777]">Setelah tidak aktif</p>
+                            <p v-if="form.errors.tahun_inaktif" class="mt-[4px] text-[11px] text-red-500">{{ form.errors.tahun_inaktif }}</p>
+                        </div>
                     </div>
 
                     <!-- Keterangan -->

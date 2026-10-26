@@ -36,13 +36,24 @@ class RetentionSettingsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel
             $data['klasifikasi'] = null;
         }
 
-        $tahunRaw = $data['tahun'] ?? $data['masa_retensi'] ?? $data['masa_retensi_tahun'] ?? null;
+        $tahunRaw = $data['tahun'] ?? $data['masa_retensi'] ?? $data['masa_retensi_tahun'] ?? $data['masa_retensi_aktif'] ?? null;
         if ($tahunRaw !== null) {
             if (preg_match('/(\d+)/', (string) $tahunRaw, $matches)) {
                 $data['tahun'] = (int) $matches[1];
             } else {
                 $data['tahun'] = $tahunRaw;
             }
+        }
+
+        $tahunInaktifRaw = $data['tahun_inaktif'] ?? $data['masa_retensi_inaktif'] ?? null;
+        if ($tahunInaktifRaw !== null) {
+            if (preg_match('/(\d+)/', (string) $tahunInaktifRaw, $matches)) {
+                $data['tahun_inaktif'] = (int) $matches[1];
+            } else {
+                $data['tahun_inaktif'] = $tahunInaktifRaw;
+            }
+        } else {
+            $data['tahun_inaktif'] = 2;
         }
 
         if (isset($data['keterangan'])) {
@@ -75,6 +86,11 @@ class RetentionSettingsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel
             return null;
         }
 
+        $tahunInaktif = (int) ($row['tahun_inaktif'] ?? 2);
+        if ($tahunInaktif <= 0) {
+            $tahunInaktif = 2;
+        }
+
         $setting = RetentionSetting::query()
             ->where('kategori', $kategori)
             ->where(function ($query) use ($klasifikasi) {
@@ -90,6 +106,7 @@ class RetentionSettingsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel
 
         if ($setting) {
             $setting->tahun = $tahun;
+            $setting->tahun_inaktif = $tahunInaktif;
             $setting->keterangan = $keterangan;
 
             return $setting;
@@ -99,6 +116,7 @@ class RetentionSettingsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel
             'kategori' => $kategori,
             'klasifikasi' => $klasifikasi,
             'tahun' => $tahun,
+            'tahun_inaktif' => $tahunInaktif,
             'keterangan' => $keterangan,
         ]);
     }
@@ -112,6 +130,7 @@ class RetentionSettingsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel
             'kategori' => ['required', Rule::enum(KategoriDokumen::class)],
             'klasifikasi' => ['nullable', 'string', 'max:150'],
             'tahun' => ['required', 'integer', 'min:1', 'max:100'],
+            'tahun_inaktif' => ['nullable', 'integer', 'min:1', 'max:100'],
             'keterangan' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -125,6 +144,7 @@ class RetentionSettingsImport implements SkipsEmptyRows, SkipsOnFailure, ToModel
             'kategori' => 'Kategori',
             'klasifikasi' => 'Klasifikasi',
             'tahun' => 'Masa Retensi (Tahun)',
+            'tahun_inaktif' => 'Masa Retensi Inaktif (Tahun)',
             'keterangan' => 'Keterangan',
         ];
     }

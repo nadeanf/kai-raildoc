@@ -29,6 +29,8 @@ class RetentionSettingController extends Controller
                 'klasifikasi' => $item->klasifikasi,
                 'tahun' => $item->tahun,
                 'masa_retensi' => $item->tahun.' Tahun',
+                'tahun_inaktif' => $item->tahun_inaktif ?? 2,
+                'masa_retensi_inaktif' => ($item->tahun_inaktif ?? 2).' Tahun',
                 'keterangan' => $item->keterangan,
                 'is_default' => empty($item->klasifikasi),
             ]);
@@ -45,6 +47,7 @@ class RetentionSettingController extends Controller
             'kategori' => ['required', Rule::enum(KategoriDokumen::class)],
             'klasifikasi' => ['nullable', 'string', 'max:150'],
             'tahun' => ['required', 'integer', 'min:1', 'max:100'],
+            'tahun_inaktif' => ['required', 'integer', 'min:1', 'max:100'],
             'keterangan' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -59,6 +62,7 @@ class RetentionSettingController extends Controller
             'kategori' => ['required', Rule::enum(KategoriDokumen::class)],
             'klasifikasi' => ['nullable', 'string', 'max:150'],
             'tahun' => ['required', 'integer', 'min:1', 'max:100'],
+            'tahun_inaktif' => ['required', 'integer', 'min:1', 'max:100'],
             'keterangan' => ['nullable', 'string', 'max:255'],
         ]);
 

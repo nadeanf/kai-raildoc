@@ -6,6 +6,7 @@ const props = defineProps({
     show: { type: Boolean, default: false },
     document: { type: Object, default: null }, 
     retentionDefaults: { type: Object, default: () => ({}) },
+    retentionInactiveDefaults: { type: Object, default: () => ({}) },
     retentionRules: { type: Array, default: () => [] },
 })
 
@@ -24,6 +25,7 @@ const form = useForm({
     status: '',
     versi: '',
     masa_retensi: '',
+    masa_retensi_inaktif: '',
     file: null,
 })
 
@@ -113,6 +115,24 @@ const getSuggestedRetentionYears = (kategori, klasifikasi = '') => {
     return fallback[kategori] ?? 5
 }
 
+const getSuggestedInactiveRetentionYears = (kategori, klasifikasi = '') => {
+    if (!kategori) return 2
+    if (klasifikasi && props.retentionRules && props.retentionRules.length > 0) {
+        const found = props.retentionRules.find(r => 
+            r.kategori === kategori && 
+            r.klasifikasi && 
+            r.klasifikasi.toLowerCase() === klasifikasi.trim().toLowerCase()
+        )
+        if (found && found.tahun_inaktif !== undefined && found.tahun_inaktif !== null) {
+            return found.tahun_inaktif
+        }
+    }
+    if (props.retentionInactiveDefaults && props.retentionInactiveDefaults[kategori] !== undefined) {
+        return props.retentionInactiveDefaults[kategori]
+    }
+    return 2
+}
+
 watch(() => props.show, (val) => {
     if (val) {
         fileError.value = ''
@@ -129,12 +149,14 @@ watch(() => props.show, (val) => {
             form.status = props.document.status
             form.versi = props.document.versi
             form.masa_retensi = props.document.masa_retensi ?? props.document.retensi ?? `${getSuggestedRetentionYears(form.kategori, form.klasifikasi)} Tahun`
+            form.masa_retensi_inaktif = props.document.masa_retensi_inaktif ?? props.document.retensi_inaktif ?? `${getSuggestedInactiveRetentionYears(form.kategori, form.klasifikasi)} Tahun`
         } else {
             isEdit.value = false
             form.reset()
             form.ruang_lingkup = 'Internal'
             form.kategori = 'Umum'
             form.masa_retensi = `${getSuggestedRetentionYears('Umum')} Tahun`
+            form.masa_retensi_inaktif = `${getSuggestedInactiveRetentionYears('Umum')} Tahun`
         }
     }
 })
@@ -144,6 +166,9 @@ const selectKategori = (value) => {
     showKategori.value = false
     if (!isEdit.value || !form.masa_retensi) {
         form.masa_retensi = `${getSuggestedRetentionYears(value, form.klasifikasi)} Tahun`
+    }
+    if (!isEdit.value || !form.masa_retensi_inaktif) {
+        form.masa_retensi_inaktif = `${getSuggestedInactiveRetentionYears(value, form.klasifikasi)} Tahun`
     }
 }
 
@@ -167,6 +192,9 @@ const close = () => {
 const submit = () => {
     if (form.masa_retensi && !form.masa_retensi.toLowerCase().includes('tahun')) {
         form.masa_retensi = `${form.masa_retensi.trim()} Tahun`
+    }
+    if (form.masa_retensi_inaktif && !form.masa_retensi_inaktif.toLowerCase().includes('tahun')) {
+        form.masa_retensi_inaktif = `${form.masa_retensi_inaktif.trim()} Tahun`
     }
 
     if (isEdit.value) {
@@ -366,20 +394,23 @@ const submit = () => {
 
                 </div>
 
-                <!-- Versi / Masa Retensi -->
+                <!-- Versi -->
+                <div>
+                    <label class="text-[12px] font-semibold text-[#1F2130]">Versi</label>
+                    <input
+                        v-model="form.versi"
+                        type="text"
+                        placeholder="cth. 1.0"
+                        class="mt-[6px] h-[38px] w-full rounded-[7px] border border-[#DCDCDC] bg-[#F5F5F5] px-[12px] text-[12px] outline-none focus:border-[#464995]"
+                    />
+                    <p v-if="form.errors.versi" class="mt-[4px] text-[10px] text-red-500">{{ form.errors.versi }}</p>
+                </div>
+
+                <!-- Masa Retensi (Aktif & Inaktif) -->
                 <div class="grid grid-cols-2 gap-[16px]">
 
                     <div>
-                        <label class="text-[12px] font-semibold text-[#1F2130]">Versi</label>
-                        <input
-                            v-model="form.versi"
-                            type="text"
-                            class="mt-[6px] h-[38px] w-full rounded-[7px] border border-[#DCDCDC] bg-[#F5F5F5] px-[12px] text-[12px] outline-none focus:border-[#464995]"
-                        />
-                    </div>
-
-                    <div>
-                        <label class="text-[12px] font-semibold text-[#1F2130]">Masa Retensi (Tahun)</label>
+                        <label class="text-[12px] font-semibold text-[#1F2130]">Retensi Aktif (Tahun)</label>
                         <input
                             v-model="form.masa_retensi"
                             type="text"
@@ -387,6 +418,17 @@ const submit = () => {
                             class="mt-[6px] h-[38px] w-full rounded-[7px] border border-[#DCDCDC] bg-[#F5F5F5] px-[12px] text-[12px] outline-none focus:border-[#464995]"
                         />
                         <p v-if="form.errors.masa_retensi" class="mt-[4px] text-[10px] text-red-500">{{ form.errors.masa_retensi }}</p>
+                    </div>
+
+                    <div>
+                        <label class="text-[12px] font-semibold text-[#1F2130]">Retensi Inaktif (Tahun)</label>
+                        <input
+                            v-model="form.masa_retensi_inaktif"
+                            type="text"
+                            placeholder="cth. 2 Tahun"
+                            class="mt-[6px] h-[38px] w-full rounded-[7px] border border-[#DCDCDC] bg-[#F5F5F5] px-[12px] text-[12px] outline-none focus:border-[#464995]"
+                        />
+                        <p v-if="form.errors.masa_retensi_inaktif" class="mt-[4px] text-[10px] text-red-500">{{ form.errors.masa_retensi_inaktif }}</p>
                     </div>
 
                 </div>

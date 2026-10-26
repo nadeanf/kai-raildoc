@@ -24,6 +24,7 @@ class DocumentImportTemplateExport implements FromArray, ShouldAutoSize, WithHea
             'Tanggal Rilis',
             'Status',
             'Masa Retensi',
+            'Masa Retensi Inaktif',
         ];
     }
 
@@ -41,6 +42,7 @@ class DocumentImportTemplateExport implements FromArray, ShouldAutoSize, WithHea
                 '2026-01-15',
                 'Aktif',
                 '3 Tahun',
+                '2 Tahun',
             ],
         ];
     }

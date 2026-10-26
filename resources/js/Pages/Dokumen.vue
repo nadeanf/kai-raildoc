@@ -13,6 +13,7 @@ const props = defineProps({
     stats: { type: Object, default: () => ({ total: 0, internal: 0, eksternal: 0 }) },
     filters: { type: Object, default: () => ({}) },
     retention_defaults: { type: Object, default: () => ({}) },
+    retention_inactive_defaults: { type: Object, default: () => ({}) },
     retention_rules: { type: Array, default: () => [] },
 })
 
@@ -496,7 +497,7 @@ const closeDetailModal = () => {
                             </th>
 
                             <th class="w-[112px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
-                                {{ restoreMode ? 'Jenis Dokumen' : 'Lingkup' }}
+                                Lingkup
                             </th>
 
                             <th class="w-[120px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
@@ -512,12 +513,13 @@ const closeDetailModal = () => {
                                 Tanggal<br>Rilis
                             </th>
 
-                            <th class="w-[86px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A]">
+                            <th class="w-[130px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
                                 Status
                             </th>
 
-                            <th class="w-[100px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
-                                Masa<br>Retensi
+                            <th class="w-[110px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A] px-[8px]">
+                                <template v-if="restoreMode">Masa Retensi<br>Inaktif</template>
+                                <template v-else>Masa<br>Retensi</template>
                             </th>
 
                             <th class="w-[136px] border border-[#E0E0E0] text-[13px] font-normal text-[#4F525A]">
@@ -564,12 +566,37 @@ const closeDetailModal = () => {
                                 {{ document.tanggal }}
                             </td>
 
-                            <td class="border border-[#E0E0E0] text-center text-[13px]">
-                                {{ document.status }}
+                            <td class="border border-[#E0E0E0] text-center text-[13px] px-[6px]">
+                                <template v-if="restoreMode">
+                                    <span
+                                        v-if="document.is_inaktif_expired"
+                                        class="inline-block px-[8px] py-[3px] rounded-full text-[11px] font-bold bg-[#FEECEC] text-[#C53030] whitespace-nowrap"
+                                        title="Masa retensi inaktif telah berakhir. Dokumen siap dimusnahkan secara permanen."
+                                    >
+                                        Siap Dimusnahkan
+                                    </span>
+                                    <span
+                                        v-else
+                                        class="inline-block px-[8px] py-[3px] rounded-full text-[11px] font-bold bg-[#FFF8E6] text-[#B7791F] whitespace-nowrap"
+                                        title="Dokumen sedang dalam masa simpan inaktif"
+                                    >
+                                        Masa Inaktif
+                                    </span>
+                                </template>
+                                <template v-else>
+                                    {{ document.status }}
+                                </template>
                             </td>
 
-                            <td class="border border-[#E0E0E0] text-center text-[13px]">
-                                {{ document.retensi }}
+                            <td class="border border-[#E0E0E0] text-center text-[13px] px-[6px]">
+                                <template v-if="restoreMode">
+                                    <span :title="document.tanggal_akhir_inaktif_formatted ? `Batas inaktif: ${document.tanggal_akhir_inaktif_formatted}` : ''">
+                                        {{ document.masa_retensi_inaktif || document.retensi_inaktif || '2 Tahun' }}
+                                    </span>
+                                </template>
+                                <template v-else>
+                                    {{ document.retensi }}
+                                </template>
                             </td>
 
                             <td class="border border-[#E0E0E0] text-center text-[13px]">
@@ -614,7 +641,7 @@ const closeDetailModal = () => {
                                         </button>
 
                                         <!-- Hapus -->
-                                        <button type="button" title="Hapus" @click="destroyDocument(document)">
+                                        <button type="button" title="Hapus ke Tidak Aktif" @click="destroyDocument(document)">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                                                 <path d="M5 7H19" stroke="#EF4444" stroke-width="1.7" stroke-linecap="round" />
                                                 <path
@@ -633,37 +660,51 @@ const closeDetailModal = () => {
                                         </button>
                                     </template>
 
-                                    <!-- Hapus Permanen -->
-                                    <button
-                                        v-else
-                                        type="button"
-                                        title="Hapus Permanen"
-                                        @click="destroyDocument(document)"
-                                        class="w-[28px] h-[28px] rounded-[7px] bg-[#FDE2E2] flex items-center justify-center mx-auto"
-                                    >
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                                            <path d="M5 7H19" stroke="#EF4444" stroke-width="1.7" stroke-linecap="round" />
-                                            <path
-                                                d="M9 7V5H15V7"
-                                                stroke="#EF4444"
-                                                stroke-width="1.7"
-                                                stroke-linecap="round"
-                                            />
-                                            <path
-                                                d="M7 7L8 20H16L17 7"
-                                                stroke="#EF4444"
-                                                stroke-width="1.7"
-                                                stroke-linejoin="round"
-                                            />
-                                        </svg>
-                                    </button>
+                                    <!-- Mode Tidak Aktif -->
+                                    <template v-else>
+                                        <!-- Lihat -->
+                                        <button type="button" title="Lihat Detail" @click="openDetail(document)">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                                <path
+                                                    d="M2.5 12C4.5 8.5 7.8 6.5 12 6.5C16.2 6.5 19.5 8.5 21.5 12C19.5 15.5 16.2 17.5 12 17.5C7.8 17.5 4.5 15.5 2.5 12Z"
+                                                    stroke="#3D78E8"
+                                                    stroke-width="1.8"
+                                                />
+                                                <circle cx="12" cy="12" r="2.5" stroke="#3D78E8" stroke-width="1.8" />
+                                            </svg>
+                                        </button>
+
+                                        <!-- Hapus Permanen -->
+                                        <button
+                                            type="button"
+                                            title="Hapus Permanen"
+                                            @click="destroyDocument(document)"
+                                            class="w-[28px] h-[28px] rounded-[7px] bg-[#FDE2E2] hover:bg-[#fed1d1] flex items-center justify-center transition"
+                                        >
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                                <path d="M5 7H19" stroke="#EF4444" stroke-width="1.7" stroke-linecap="round" />
+                                                <path
+                                                    d="M9 7V5H15V7"
+                                                    stroke="#EF4444"
+                                                    stroke-width="1.7"
+                                                    stroke-linecap="round"
+                                                />
+                                                <path
+                                                    d="M7 7L8 20H16L17 7"
+                                                    stroke="#EF4444"
+                                                    stroke-width="1.7"
+                                                    stroke-linejoin="round"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </template>
                                 </div>
                             </td>
                         </tr>
 
                         <!-- Empty State -->
                         <tr v-if="documents.length === 0">
-                            <td colspan="11" class="h-[320px] border border-[#E0E0E0]"></td>
+                            <td colspan="12" class="h-[320px] border border-[#E0E0E0]"></td>
                         </tr>
                     </tbody>
 
@@ -677,6 +718,7 @@ const closeDetailModal = () => {
             :show="showModal"
             :document="editingDocument"
             :retention-defaults="retention_defaults"
+            :retention-inactive-defaults="retention_inactive_defaults"
             :retention-rules="retention_rules"
             @close="closeModal"
             @saved="closeModal"
@@ -684,9 +726,10 @@ const closeDetailModal = () => {
 
         <KonfirmasiHapus
             :show="showConfirmDelete"
+            :title="restoreMode ? 'Konfirmasi Hapus Permanen' : 'Konfirmasi Hapus'"
             :message="restoreMode
-                ? `Yakin mau hapus permanen dokumen ${documentToDelete?.nama}? Data tidak bisa dikembalikan.`
-                : `Yakin mau hapus dokumen ${documentToDelete?.nama}?`"
+                ? `Yakin mau menghapus permanen dokumen '${documentToDelete?.nama}'? Dokumen dan data distribusi terkait akan dihapus selamanya dari sistem dan tidak dapat dipulihkan.`
+                : `Yakin mau memindahkan dokumen '${documentToDelete?.nama}' ke daftar tidak aktif?`"
             @cancel="cancelDelete"
             @confirm="confirmDelete"
         />

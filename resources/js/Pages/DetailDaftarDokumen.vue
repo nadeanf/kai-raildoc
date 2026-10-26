@@ -138,8 +138,22 @@ const close = () => {
                     <div class="px-[16px] py-[7px] text-[13px] text-[#555A63]">{{ document.status }}</div>
                 </div>
                 <div class="grid border-b border-[#E5E5E5]" style="grid-template-columns: 160px 1fr;">
-                    <div class="border-r border-[#E5E5E5] px-[16px] py-[7px] text-[13px] font-semibold text-[#1F2130]">Masa Retensi</div>
-                    <div class="px-[16px] py-[7px] text-[13px] text-[#555A63]">{{ document.retensi }}</div>
+                    <div class="border-r border-[#E5E5E5] px-[16px] py-[7px] text-[13px] font-semibold text-[#1F2130]">Masa Retensi Aktif</div>
+                    <div class="px-[16px] py-[7px] text-[13px] text-[#555A63]">
+                        {{ document.retensi || '-' }}
+                        <span v-if="document.tanggal_akhir_retensi_formatted" class="text-[12px] text-[#888] ml-[6px]">
+                            (Batas: {{ document.tanggal_akhir_retensi_formatted }})
+                        </span>
+                    </div>
+                </div>
+                <div class="grid border-b border-[#E5E5E5]" style="grid-template-columns: 160px 1fr;">
+                    <div class="border-r border-[#E5E5E5] px-[16px] py-[7px] text-[13px] font-semibold text-[#1F2130]">Masa Retensi Inaktif</div>
+                    <div class="px-[16px] py-[7px] text-[13px] text-[#555A63]">
+                        {{ document.masa_retensi_inaktif || document.retensi_inaktif || '2 Tahun' }}
+                        <span v-if="document.tanggal_akhir_inaktif_formatted" class="text-[12px] text-[#888] ml-[6px]">
+                            (Batas: {{ document.tanggal_akhir_inaktif_formatted }})
+                        </span>
+                    </div>
                 </div>
 
                 <!-- File Dokumen -->

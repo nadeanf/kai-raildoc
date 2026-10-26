@@ -16,7 +16,8 @@ class RetentionSettingImportTemplateExport implements FromArray, ShouldAutoSize,
         return [
             'Kategori',
             'Klasifikasi',
-            'Masa Retensi',
+            'Masa Retensi Aktif',
+            'Masa Retensi Inaktif',
             'Keterangan',
         ];
     }
@@ -28,12 +29,14 @@ class RetentionSettingImportTemplateExport implements FromArray, ShouldAutoSize,
                 'Umum',
                 'Pedoman (hapus baris ini jika tidak diperlukan)',
                 '5 Tahun',
+                '2 Tahun',
                 'Contoh keterangan (boleh kosong)',
             ],
             [
                 'Terbatas',
                 '',
                 '3 Tahun',
+                '2 Tahun',
                 'Default retensi dokumen terbatas (kosongkan klasifikasi untuk default)',
             ],
         ];
