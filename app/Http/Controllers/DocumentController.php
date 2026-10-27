@@ -122,6 +122,31 @@ class DocumentController extends Controller
             ->with('success', 'Dokumen dihapus dari daftar (tidak aktif).');
     }
 
+    public function updateRetensiInaktif(Request $request, Document $document): RedirectResponse
+    {
+        $request->validate([
+            'masa_retensi_inaktif' => ['required', 'string', 'max:50'],
+        ]);
+
+        $rawMasaInaktif = $request->string('masa_retensi_inaktif')->toString();
+
+        if (is_numeric($rawMasaInaktif)) {
+            $rawMasaInaktif = ((int) $rawMasaInaktif).' Tahun';
+        }
+
+        $masaInaktif = MasaRetensi::normalize($rawMasaInaktif) ?: '2 Tahun';
+        $startDate = $document->tanggal_akhir_retensi ?? $document->tanggal_rilis;
+
+        $document->update([
+            'masa_retensi_inaktif' => $masaInaktif,
+            'tanggal_akhir_inaktif' => MasaRetensi::endDate($startDate, $masaInaktif),
+        ]);
+
+        return redirect()
+            ->route('dokumen.index', ['trashed' => 1])
+            ->with('success', 'Masa retensi inaktif berhasil diperbarui.');
+    }
+
     public function export(Request $request, DocumentPdfExporter $exporter): SymfonyResponse
     {
         DocumentRetensi::syncExpired();
@@ -231,6 +256,8 @@ class DocumentController extends Controller
             $request->merge(['masa_retensi_inaktif' => $inactiveYears.' Tahun']);
         }
 
+        $skipInaktifProcessing = false;
+
         if ($request->filled('masa_retensi')) {
             $rawMasa = $request->string('masa_retensi')->toString();
 
@@ -255,14 +282,40 @@ class DocumentController extends Controller
                 ]);
             } else {
                 $masa = MasaRetensi::normalize($rawMasa);
-                $request->merge([
-                    'masa_retensi' => $masa,
-                    'tanggal_akhir_retensi' => MasaRetensi::endDate($request->input('tanggal_rilis'), $masa),
-                ]);
+                $tanggalAkhirRetensi = MasaRetensi::endDate($request->input('tanggal_rilis'), $masa);
+
+                // Catatan 1+7: jika masa_retensi berupa teks tanpa angka (misal "Selama Masih Digunakan"),
+                // gunakan tahun inaktif sebagai pengganti periode aktif:
+                // tanggal_akhir_retensi = tanggal_rilis + inaktif_years
+                // tanggal_akhir_inaktif = tanggal_akhir_retensi + inaktif_years (total 2× inaktif dari tanggal_rilis)
+                if ($tanggalAkhirRetensi === null && $request->filled('masa_retensi_inaktif')) {
+                    $rawMasaInaktif = $request->string('masa_retensi_inaktif')->toString();
+
+                    if (is_numeric($rawMasaInaktif)) {
+                        $rawMasaInaktif = ((int) $rawMasaInaktif).' Tahun';
+                    }
+
+                    $masaInaktif = MasaRetensi::normalize($rawMasaInaktif) ?: '2 Tahun';
+                    $tanggalAkhirRetensiDariInaktif = MasaRetensi::endDate($request->input('tanggal_rilis'), $masaInaktif);
+                    $tanggalAkhirInaktif = MasaRetensi::endDate($tanggalAkhirRetensiDariInaktif, $masaInaktif);
+
+                    $request->merge([
+                        'masa_retensi' => $masa,
+                        'tanggal_akhir_retensi' => $tanggalAkhirRetensiDariInaktif,
+                        'masa_retensi_inaktif' => $masaInaktif,
+                        'tanggal_akhir_inaktif' => $tanggalAkhirInaktif,
+                    ]);
+                    $skipInaktifProcessing = true;
+                } else {
+                    $request->merge([
+                        'masa_retensi' => $masa,
+                        'tanggal_akhir_retensi' => $tanggalAkhirRetensi,
+                    ]);
+                }
             }
         }
 
-        if ($request->filled('masa_retensi_inaktif')) {
+        if ($request->filled('masa_retensi_inaktif') && ! $skipInaktifProcessing) {
             $rawMasaInaktif = $request->string('masa_retensi_inaktif')->toString();
             if (is_numeric($rawMasaInaktif)) {
                 $rawMasaInaktif = ((int) $rawMasaInaktif).' Tahun';

@@ -160,6 +160,38 @@ const closeDetailModal = () => {
     showDetailModal.value = false
 }
 
+// ===== Edit Retensi Inaktif (mode Tidak Aktif) =====
+const showEditInaktifModal = ref(false)
+const editingInaktifDoc = ref(null)
+const editInaktifValue = ref('')
+const editInaktifProcessing = ref(false)
+
+const openEditInaktif = (document) => {
+    editingInaktifDoc.value = document
+    editInaktifValue.value = document.masa_retensi_inaktif?.replace(' Tahun', '') || '2'
+    showEditInaktifModal.value = true
+}
+
+const closeEditInaktifModal = () => {
+    showEditInaktifModal.value = false
+    editingInaktifDoc.value = null
+    editInaktifValue.value = ''
+}
+
+const submitEditInaktif = () => {
+    if (!editingInaktifDoc.value || !editInaktifValue.value) return
+    editInaktifProcessing.value = true
+    router.patch(`/dokumen/${editingInaktifDoc.value.id}/retensi-inaktif`, {
+        masa_retensi_inaktif: editInaktifValue.value,
+    }, {
+        preserveScroll: true,
+        onFinish: () => {
+            editInaktifProcessing.value = false
+            closeEditInaktifModal()
+        },
+    })
+}
+
 </script>
 
 <template>
@@ -674,6 +706,19 @@ const closeDetailModal = () => {
                                             </svg>
                                         </button>
 
+                                        <!-- Edit Retensi Inaktif -->
+                                        <button
+                                            type="button"
+                                            title="Edit Retensi Inaktif"
+                                            @click="openEditInaktif(document)"
+                                            class="w-[28px] h-[28px] rounded-[7px] bg-[#FFF8E6] hover:bg-[#ffeec2] flex items-center justify-center transition"
+                                        >
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                                <path d="M4 20H8L19 9L15 5L4 16V20Z" stroke="#B7791F" stroke-width="1.8" stroke-linejoin="round"/>
+                                                <path d="M13.5 6.5L17.5 10.5" stroke="#B7791F" stroke-width="1.8"/>
+                                            </svg>
+                                        </button>
+
                                         <!-- Hapus Permanen -->
                                         <button
                                             type="button"
@@ -751,6 +796,53 @@ const closeDetailModal = () => {
             @close="closeImportModal"
             @imported="closeImportModal"
         />
+
+        <!-- Modal Edit Retensi Inaktif -->
+        <div
+            v-if="showEditInaktifModal"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+        >
+            <div class="w-[380px] rounded-[14px] bg-white px-[30px] py-[28px] shadow-xl">
+                <h3 class="text-[16px] font-bold text-[#1F2130] mb-[6px]">Edit Retensi Inaktif</h3>
+                <p class="text-[12px] text-[#787B86] mb-[20px]">
+                    Dokumen: <span class="font-semibold text-[#1F2130]">{{ editingInaktifDoc?.nama }}</span>
+                </p>
+
+                <div>
+                    <label class="text-[12px] font-semibold text-[#1F2130]">Masa Retensi Inaktif (Tahun)</label>
+                    <div class="mt-[6px] flex items-center rounded-[8px] border border-[#DCDCDC] bg-[#F8F9FA] px-[12px] focus-within:border-[#464995]">
+                        <input
+                            v-model="editInaktifValue"
+                            type="number"
+                            min="1"
+                            max="100"
+                            placeholder="cth. 3"
+                            class="h-[40px] w-full bg-transparent text-[13px] font-bold text-[#1F2130] outline-none"
+                        />
+                        <span class="text-[13px] font-bold text-[#464995] shrink-0">Tahun</span>
+                    </div>
+                    <p class="mt-[4px] text-[11px] text-[#777]">Dihitung setelah masa retensi aktif berakhir</p>
+                </div>
+
+                <div class="mt-[20px] flex justify-end gap-[10px]">
+                    <button
+                        type="button"
+                        @click="closeEditInaktifModal"
+                        class="h-[36px] px-[18px] rounded-[8px] bg-[#EAEAEA] text-[12px] font-semibold text-[#555] hover:bg-[#dedede] transition"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="button"
+                        @click="submitEditInaktif"
+                        :disabled="editInaktifProcessing || !editInaktifValue"
+                        class="h-[36px] px-[20px] rounded-[8px] bg-[#464995] text-[12px] font-semibold text-white hover:bg-[#5560ab] transition disabled:opacity-60"
+                    >
+                        Simpan
+                    </button>
+                </div>
+            </div>
+        </div>
 
     </MainLayout>
 </template>

@@ -12,6 +12,7 @@ Route::get('/dokumen', [DocumentController::class, 'index'])->name('dokumen.inde
 Route::post('/dokumen', [DocumentController::class, 'store'])->name('dokumen.store');
 Route::put('/dokumen/{document}', [DocumentController::class, 'update'])->name('dokumen.update');
 Route::delete('/dokumen/{document}', [DocumentController::class, 'destroy'])->name('dokumen.destroy');
+Route::patch('/dokumen/{document}/retensi-inaktif', [DocumentController::class, 'updateRetensiInaktif'])->name('dokumen.update-retensi-inaktif');
 Route::get('/dokumen-export', [DocumentController::class, 'export'])->name('dokumen.export');
 Route::get('/dokumen-template', [DocumentController::class, 'template'])->name('dokumen.template');
 Route::post('/dokumen-import', [DocumentController::class, 'import'])->name('dokumen.import');
