@@ -32,6 +32,7 @@ class RetentionSettingTest extends TestCase
             'kategori' => 'Terbatas',
             'klasifikasi' => 'SOP Keuangan',
             'tahun' => 7,
+            'tahun_inaktif' => 3,
             'keterangan' => 'Khusus SOP Keuangan',
         ]);
 
@@ -40,6 +41,7 @@ class RetentionSettingTest extends TestCase
             'kategori' => 'Terbatas',
             'klasifikasi' => 'SOP Keuangan',
             'tahun' => 7,
+            'tahun_inaktif' => 3,
         ]);
 
         $setting = RetentionSetting::query()->where('klasifikasi', 'SOP Keuangan')->firstOrFail();
@@ -48,11 +50,13 @@ class RetentionSettingTest extends TestCase
             'kategori' => 'Terbatas',
             'klasifikasi' => 'SOP Keuangan',
             'tahun' => 8,
+            'tahun_inaktif' => 4,
             'keterangan' => 'Diperbarui',
         ]);
 
         $updateResponse->assertRedirect('/pengaturan');
         $this->assertSame(8, $setting->fresh()->tahun);
+        $this->assertSame(4, $setting->fresh()->tahun_inaktif);
     }
 
     public function test_document_store_uses_retention_setting_default(): void

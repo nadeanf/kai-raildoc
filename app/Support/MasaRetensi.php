@@ -80,4 +80,55 @@ class MasaRetensi
 
         return Carbon::parse($tanggalRilis)->addYears($parsed['amount'])->toDateTimeString();
     }
+
+    /**
+     * Hitung total tahun retensi (aktif + inaktif) sesuai arahan pembimbing:
+     * 1. Jika aktif kosong / '-' / '0' -> aktif = 0, total = inaktif.
+     * 2. Jika aktif berupa teks tanpa angka ('Selama masih digunakan'), aktif = inaktif, total = 2x inaktif.
+     * 3. Jika aktif dan inaktif memiliki angka -> total = aktif + inaktif.
+     */
+    public static function calculateTotalYears(?string $masaAktif, ?string $masaInaktif): int
+    {
+        $inaktifYears = self::extractYears($masaInaktif) ?? 0;
+
+        $trimmedAktif = trim((string) $masaAktif);
+        if ($trimmedAktif === '' || $trimmedAktif === '-' || $trimmedAktif === '0' || $trimmedAktif === '0 Tahun') {
+            $aktifYears = 0;
+        } else {
+            $parsedAktif = self::extractYears($trimmedAktif);
+            if ($parsedAktif !== null) {
+                $aktifYears = $parsedAktif;
+            } else {
+                // Teks tanpa angka (contoh: "Selama masih digunakan", "Selama berlaku")
+                // Sesuai arahan pembimbing: aktif dianggap sama dengan inaktif
+                $aktifYears = $inaktifYears;
+            }
+        }
+
+        return $aktifYears + $inaktifYears;
+    }
+
+    public static function totalLabel(?string $masaAktif, ?string $masaInaktif): string
+    {
+        $total = self::calculateTotalYears($masaAktif, $masaInaktif);
+
+        if ($total <= 0) {
+            return $masaAktif ?: ($masaInaktif ?: '5 Tahun');
+        }
+
+        return "{$total} Tahun";
+    }
+
+    public static function extractYears(?string $value): ?int
+    {
+        if ($value === null || trim($value) === '' || trim($value) === '-') {
+            return null;
+        }
+
+        if (preg_match('/(\d+)/', $value, $matches) === 1) {
+            return (int) $matches[1];
+        }
+
+        return null;
+    }
 }

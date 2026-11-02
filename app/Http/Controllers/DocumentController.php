@@ -256,77 +256,47 @@ class DocumentController extends Controller
             $request->merge(['masa_retensi_inaktif' => $inactiveYears.' Tahun']);
         }
 
-        $skipInaktifProcessing = false;
+        $rawMasaAktif = $request->input('masa_retensi');
+        $rawMasaInaktif = $request->input('masa_retensi_inaktif');
 
-        if ($request->filled('masa_retensi')) {
-            $rawMasa = $request->string('masa_retensi')->toString();
+        // Jika masa aktif kosong, '-' atau '0', dianggap 0
+        $isAktifNol = $rawMasaAktif === null || trim((string) $rawMasaAktif) === '' || trim((string) $rawMasaAktif) === '-' || trim((string) $rawMasaAktif) === '0';
+        $inaktifYears = MasaRetensi::extractYears($rawMasaInaktif) ?? 0;
 
-            if (is_numeric($rawMasa)) {
-                $rawMasa = ((int) $rawMasa).' Tahun';
-            }
+        if ($isAktifNol) {
+            $masaAktif = '0 Tahun';
+            $tanggalAkhirRetensi = $request->input('tanggal_rilis');
+        } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $rawMasaAktif) === 1) {
+            $tanggalRilis = $request->input('tanggal_rilis');
+            $years = $tanggalRilis ? max(0, (int) Carbon::parse($tanggalRilis)->diffInYears(Carbon::parse($rawMasaAktif), false)) : 0;
+            $masaAktif = ($years > 0 ? $years : 1).' Tahun';
+            $tanggalAkhirRetensi = $rawMasaAktif;
+        } else {
+            $masaAktif = MasaRetensi::normalize((string) $rawMasaAktif);
+            $parsedAktifYears = MasaRetensi::extractYears($masaAktif);
 
-            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawMasa) === 1) {
-                $tanggalRilis = $request->input('tanggal_rilis');
-                $years = 0;
-
-                if ($tanggalRilis) {
-                    $years = max(0, (int) Carbon::parse($tanggalRilis)->diffInYears(
-                        Carbon::parse($rawMasa),
-                        false
-                    ));
-                }
-
-                $request->merge([
-                    'masa_retensi' => ($years > 0 ? $years : 1).' Tahun',
-                    'tanggal_akhir_retensi' => $rawMasa,
-                ]);
+            if ($parsedAktifYears !== null) {
+                // Ada angka tahun aktif (misal "2 Tahun", "2 Tahun setelah kontrak")
+                $tanggalAkhirRetensi = MasaRetensi::endDate($request->input('tanggal_rilis'), "{$parsedAktifYears} Tahun");
             } else {
-                $masa = MasaRetensi::normalize($rawMasa);
-                $tanggalAkhirRetensi = MasaRetensi::endDate($request->input('tanggal_rilis'), $masa);
-
-                // Catatan 1+7: jika masa_retensi berupa teks tanpa angka (misal "Selama Masih Digunakan"),
-                // gunakan tahun inaktif sebagai pengganti periode aktif:
-                // tanggal_akhir_retensi = tanggal_rilis + inaktif_years
-                // tanggal_akhir_inaktif = tanggal_akhir_retensi + inaktif_years (total 2× inaktif dari tanggal_rilis)
-                if ($tanggalAkhirRetensi === null && $request->filled('masa_retensi_inaktif')) {
-                    $rawMasaInaktif = $request->string('masa_retensi_inaktif')->toString();
-
-                    if (is_numeric($rawMasaInaktif)) {
-                        $rawMasaInaktif = ((int) $rawMasaInaktif).' Tahun';
-                    }
-
-                    $masaInaktif = MasaRetensi::normalize($rawMasaInaktif) ?: '2 Tahun';
-                    $tanggalAkhirRetensiDariInaktif = MasaRetensi::endDate($request->input('tanggal_rilis'), $masaInaktif);
-                    $tanggalAkhirInaktif = MasaRetensi::endDate($tanggalAkhirRetensiDariInaktif, $masaInaktif);
-
-                    $request->merge([
-                        'masa_retensi' => $masa,
-                        'tanggal_akhir_retensi' => $tanggalAkhirRetensiDariInaktif,
-                        'masa_retensi_inaktif' => $masaInaktif,
-                        'tanggal_akhir_inaktif' => $tanggalAkhirInaktif,
-                    ]);
-                    $skipInaktifProcessing = true;
-                } else {
-                    $request->merge([
-                        'masa_retensi' => $masa,
-                        'tanggal_akhir_retensi' => $tanggalAkhirRetensi,
-                    ]);
-                }
+                // Teks tanpa angka (misal "Selama masih digunakan")
+                // Sesuai aturan pembimbing: aktif dianggap sama dengan inaktif
+                $aktifEquivalent = $inaktifYears > 0 ? "{$inaktifYears} Tahun" : '2 Tahun';
+                $tanggalAkhirRetensi = MasaRetensi::endDate($request->input('tanggal_rilis'), $aktifEquivalent);
             }
         }
 
-        if ($request->filled('masa_retensi_inaktif') && ! $skipInaktifProcessing) {
-            $rawMasaInaktif = $request->string('masa_retensi_inaktif')->toString();
-            if (is_numeric($rawMasaInaktif)) {
-                $rawMasaInaktif = ((int) $rawMasaInaktif).' Tahun';
-            }
-            $masaInaktif = MasaRetensi::normalize($rawMasaInaktif) ?: '2 Tahun';
-            $startDate = $request->input('tanggal_akhir_retensi') ?? $request->input('tanggal_rilis');
-            $request->merge([
-                'masa_retensi_inaktif' => $masaInaktif,
-                'tanggal_akhir_inaktif' => MasaRetensi::endDate($startDate, $masaInaktif),
-            ]);
-        }
+        // Hitung masa inaktif
+        $masaInaktif = $inaktifYears > 0 ? "{$inaktifYears} Tahun" : (MasaRetensi::normalize((string) $rawMasaInaktif) ?: '2 Tahun');
+        $inaktifDuration = MasaRetensi::normalize($masaInaktif) ?: '2 Tahun';
+        $tanggalAkhirInaktif = MasaRetensi::endDate($tanggalAkhirRetensi ?? $request->input('tanggal_rilis'), $inaktifDuration);
+
+        $request->merge([
+            'masa_retensi' => $masaAktif,
+            'tanggal_akhir_retensi' => $tanggalAkhirRetensi,
+            'masa_retensi_inaktif' => $masaInaktif,
+            'tanggal_akhir_inaktif' => $tanggalAkhirInaktif,
+        ]);
 
         if (! $request->filled('versi')) {
             $request->merge(['versi' => '1.0']);
@@ -401,6 +371,8 @@ class DocumentController extends Controller
      */
     private function transform(Document $document): array
     {
+        $totalRetensi = MasaRetensi::totalLabel($document->masa_retensi, $document->masa_retensi_inaktif);
+
         return [
             'id' => $document->id,
             'id_dokumen' => $document->id,
@@ -415,8 +387,11 @@ class DocumentController extends Controller
             'tanggal' => $document->tanggal_rilis?->format('d/m/Y'),
             'tanggal_rilis' => $document->tanggal_rilis?->toDateString(),
             'status' => $document->status->value,
-            'retensi' => $document->masa_retensi,
-            'masa_retensi' => $document->masa_retensi,
+            'retensi' => $totalRetensi,
+            'masa_retensi' => $totalRetensi,
+            'total_retensi' => $totalRetensi,
+            'retensi_aktif' => $document->masa_retensi,
+            'masa_retensi_aktif' => $document->masa_retensi,
             'retensi_inaktif' => $document->masa_retensi_inaktif ?? '2 Tahun',
             'masa_retensi_inaktif' => $document->masa_retensi_inaktif ?? '2 Tahun',
             'tanggal_akhir_retensi' => $document->tanggal_akhir_retensi?->format('Y-m-d H:i:s'),

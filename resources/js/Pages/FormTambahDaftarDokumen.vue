@@ -190,11 +190,21 @@ const close = () => {
 }
 
 const submit = () => {
-    if (form.masa_retensi && !form.masa_retensi.toLowerCase().includes('tahun')) {
-        form.masa_retensi = `${form.masa_retensi.trim()} Tahun`
+    if (form.masa_retensi) {
+        const trimmed = form.masa_retensi.trim()
+        if (trimmed === '-' || trimmed === '0') {
+            form.masa_retensi = '0 Tahun'
+        } else if (!trimmed.toLowerCase().includes('tahun') && /^\d+$/.test(trimmed)) {
+            form.masa_retensi = `${trimmed} Tahun`
+        }
     }
-    if (form.masa_retensi_inaktif && !form.masa_retensi_inaktif.toLowerCase().includes('tahun')) {
-        form.masa_retensi_inaktif = `${form.masa_retensi_inaktif.trim()} Tahun`
+    if (form.masa_retensi_inaktif) {
+        const trimmedInaktif = form.masa_retensi_inaktif.trim()
+        if (trimmedInaktif === '-' || trimmedInaktif === '0') {
+            form.masa_retensi_inaktif = '0 Tahun'
+        } else if (!trimmedInaktif.toLowerCase().includes('tahun') && /^\d+$/.test(trimmedInaktif)) {
+            form.masa_retensi_inaktif = `${trimmedInaktif} Tahun`
+        }
     }
 
     if (isEdit.value) {
@@ -414,7 +424,7 @@ const submit = () => {
                         <input
                             v-model="form.masa_retensi"
                             type="text"
-                            placeholder="cth. 5 Tahun"
+                            placeholder="cth. 2 Tahun (atau 0 / - jika kosong)"
                             class="mt-[6px] h-[38px] w-full rounded-[7px] border border-[#DCDCDC] bg-[#F5F5F5] px-[12px] text-[12px] outline-none focus:border-[#464995]"
                         />
                         <p v-if="form.errors.masa_retensi" class="mt-[4px] text-[10px] text-red-500">{{ form.errors.masa_retensi }}</p>
@@ -425,7 +435,7 @@ const submit = () => {
                         <input
                             v-model="form.masa_retensi_inaktif"
                             type="text"
-                            placeholder="cth. 2 Tahun"
+                            placeholder="cth. 3 Tahun"
                             class="mt-[6px] h-[38px] w-full rounded-[7px] border border-[#DCDCDC] bg-[#F5F5F5] px-[12px] text-[12px] outline-none focus:border-[#464995]"
                         />
                         <p v-if="form.errors.masa_retensi_inaktif" class="mt-[4px] text-[10px] text-red-500">{{ form.errors.masa_retensi_inaktif }}</p>
